@@ -48,6 +48,8 @@ short on purpose — pick your scenario above and open its guide.
 | `k8s/realm/baiganio-realm.json` | Canonical realm, clients, roles, and import placeholders |
 | `dev/realm/baiganio-dev-realm.json` | Local-only `baiganio-dev` realm with public test users and clients; never deployed |
 | `scripts/reset-dev-realm.sh` | Deletes and reloads only the local `baiganio-dev` realm |
+| `themes/baiganio/login/` | BaiGanio login theme (design H2) on top of Keycloak's `keycloak.v2`; local Docker only for now. The hero picture is not in git (no licence yet) |
+| `scripts/dev-login-theme.sh` | Local Docker only: turns on the login theme and self sign-up settings |
 | `scripts/migrate-cosmic-origins.sh` | Adds `cosmic-importer` and `cosmic-import` to an existing realm (safe to run twice) |
 | `DEV_REALM.md` | Team note: how apps use the dev realm's test users and clients |
 | `azure/Dockerfile` | Azure-only wrapper image carrying the canonical realm file |

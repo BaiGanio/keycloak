@@ -57,6 +57,9 @@ All users have the same password: **`DevPass123!`**
 | `dev-unverified` | `user` | token has `email_verified: false` |
 | `dev-disabled` | `user` | login must fail |
 
+Every test user also has the realm's default roles, so they can open the
+Account Console: <http://localhost:8080/realms/baiganio-dev/account>.
+
 ## 4. Clients
 
 | Client ID | Type | Use it for |
@@ -122,6 +125,18 @@ You can add users, clients, or roles in the admin console
 
 This deletes only `baiganio-dev` and loads it again from
 `dev/realm/baiganio-dev-realm.json`. The real `baiganio` realm is not touched.
+
+If you edited `dev/realm/baiganio-dev-realm.json` while Keycloak was running,
+restart Keycloak first. Docker keeps showing the old file to the container, and
+the reset then fails with `File not found`:
+
+```bash
+docker compose restart keycloak
+./scripts/reset-dev-realm.sh
+```
+
+The reset also drops the login theme setting. Run `./scripts/dev-login-theme.sh`
+again afterwards.
 
 If you changed the local admin login, pass it like this:
 

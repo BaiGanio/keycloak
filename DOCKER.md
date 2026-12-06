@@ -41,6 +41,45 @@ A second, local-only realm, `baiganio-dev`, is mounted next to it from
 passwords for app development, and it is never deployed. Reset only that realm
 with `./scripts/reset-dev-realm.sh`. See [`DEV_REALM.md`](DEV_REALM.md).
 
+### Login theme and self sign-up (local only)
+
+`docker-compose.yml` mounts the BaiGanio login theme from
+`themes/baiganio/login/`. Keycloak in `start-dev` does not cache themes, so
+CSS changes show after a browser reload.
+
+The hero picture is **not in git**: it has no licence yet. To see it locally,
+copy your own copy to:
+
+```text
+themes/baiganio/login/resources/img/hero.jpg
+```
+
+Without it, the pages show a plain slate background.
+
+After `docker compose up -d`, turn on the theme and the sign-up settings:
+
+```bash
+./scripts/dev-login-theme.sh
+```
+
+The script needs `jq` and is safe to run twice. It sets, on local Docker only:
+
+- `loginTheme=baiganio` on `master`, `baiganio`, and `baiganio-dev`;
+- on `baiganio`: sign-up on, "Forgot password?" on, the email is the
+  username, first and last name optional, login events kept 30 days.
+
+Email checks stay off: there is no mail server yet, so a new user could never
+finish sign-up. "Forgot password?" shows but cannot send an email yet.
+
+Open the login page an app sees, and the sign-up page from its
+"Create an account" link:
+
+- <http://localhost:8080/realms/baiganio/account>
+
+A new account made on the sign-up page can open the Account Console at once.
+k3s and Azure do not have the theme or sign-up yet; see
+[`trash/plans/gdpr-signup.md`](trash/plans/gdpr-signup.md).
+
 ### Examine the imported configuration
 
 After `docker compose up -d`, verify the import and inspect the public realm
@@ -105,6 +144,24 @@ password: SwaggerTest123!
 
 This password exists only for disposable local development. The k3s deployment
 uses its own password from the Kubernetes Secret and does not commit it.
+
+Users that come from the realm file do not get the realm's default roles, so
+`swagger@baiganio.io` cannot open the Account Console
+(<http://localhost:8080/realms/baiganio/account>): the page says "Something went
+wrong" (HTTP 401). This is on purpose for the shared demo account. To try the
+Account Console locally, give it the default roles in your local database only:
+
+```bash
+docker compose exec -T keycloak /opt/keycloak/bin/kcadm.sh config credentials \
+  --config /tmp/kcadm.config --server http://localhost:8080 \
+  --realm master --user admin --password admin
+
+docker compose exec -T keycloak /opt/keycloak/bin/kcadm.sh add-roles \
+  --config /tmp/kcadm.config -r baiganio \
+  --uusername swagger@baiganio.io --rolename default-roles-baiganio
+```
+
+Or make a new account on the sign-up page (see above).
 
 ### Temporary bootstrap administrator
 
