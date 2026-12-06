@@ -1,0 +1,58 @@
+/* BaiGanio Account Console reskin. Colours and fonts match the login theme (design H2).
+   Fonts come from the login theme's resources (same theme, no copy):
+   this file is served at /resources/<v>/account/baiganio/css/, the fonts at /resources/<v>/login/baiganio/fonts/. */
+@font-face { font-family: "Marcellus"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("../../../login/baiganio/fonts/marcellus-latin.woff2") format("woff2"); }
+@font-face { font-family: "Albert Sans"; font-style: normal; font-weight: 400 600; font-display: swap;
+  src: url("../../../login/baiganio/fonts/albert-sans-latin.woff2") format("woff2"); }
+
+:root {
+  --bg-slate: #2b333f;
+  --bg-gold: #d9a441;
+  --bg-gold-hover: #e6b65a;
+  --bg-on-gold: #1c1a14;
+
+  --pf-v5-global--FontFamily--text: "Albert Sans", system-ui, sans-serif;
+  --pf-v5-global--FontFamily--heading: "Marcellus", Georgia, serif;
+  --pf-v5-global--primary-color--100: var(--bg-gold);
+  --pf-v5-global--primary-color--200: #b9852a;
+  --pf-v5-global--active-color--100: var(--bg-gold);
+  --pf-v5-global--link--Color: #8a6420;
+  --pf-v5-global--link--Color--hover: #6e4f18;
+}
+
+/* Dark mode (the console follows the OS setting). */
+:root.pf-v5-theme-dark {
+  --pf-v5-global--BackgroundColor--100: #20262f;
+  --pf-v5-global--BackgroundColor--200: #1a1f27;
+  --pf-v5-global--link--Color: #e2b75e;
+  --pf-v5-global--link--Color--hover: var(--bg-gold-hover);
+  --pf-v5-global--primary-color--200: var(--bg-gold-hover);
+}
+
+/* Top bar: slate, like the login card. */
+.pf-v5-c-masthead { --pf-v5-c-masthead--BackgroundColor: var(--bg-slate); }
+.pf-v5-c-masthead .pf-v5-c-brand, .pf-v5-c-masthead__brand img { height: 36px; width: auto; }
+
+/* Sidebar: a little lighter than the page, gold mark on the current item. */
+.pf-v5-c-page__sidebar { --pf-v5-c-page__sidebar--BackgroundColor: var(--pf-v5-global--BackgroundColor--100); }
+.pf-v5-c-nav { --pf-v5-c-nav__link--m-current--after--BorderColor: var(--bg-gold);
+  --pf-v5-c-nav__link--hover--after--BorderColor: var(--bg-gold); }
+.pf-v5-c-jump-links { --pf-v5-c-jump-links__item--m-current__link--before--BorderColor: var(--bg-gold); }
+
+/* Headings in Marcellus, like the login page title. */
+.pf-v5-c-title, .pf-v5-c-content h1, .pf-v5-c-content h2 { font-family: var(--pf-v5-global--FontFamily--heading); font-weight: 400; letter-spacing: .01em; }
+
+/* Gold primary buttons with dark text (contrast 8:1). */
+.pf-v5-c-button.pf-m-primary {
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--bg-gold);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--bg-gold-hover);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--bg-gold-hover);
+  --pf-v5-c-button--m-primary--active--BackgroundColor: var(--bg-gold-hover);
+  --pf-v5-c-button--m-primary--Color: var(--bg-on-gold);
+  --pf-v5-c-button--m-primary--hover--Color: var(--bg-on-gold);
+  --pf-v5-c-button--m-primary--focus--Color: var(--bg-on-gold);
+  --pf-v5-c-button--m-primary--active--Color: var(--bg-on-gold);
+}
+.pf-v5-c-button.pf-m-link { --pf-v5-c-button--m-link--Color: var(--pf-v5-global--link--Color);
+  --pf-v5-c-button--m-link--hover--Color: var(--pf-v5-global--link--Color--hover); }

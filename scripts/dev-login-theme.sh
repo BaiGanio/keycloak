@@ -7,7 +7,7 @@
 # sign-up with email checks needs a real mail server (a credential, ask first).
 #
 # What it sets:
-#   master, baiganio, baiganio-dev  loginTheme = baiganio
+#   master, baiganio, baiganio-dev  loginTheme, emailTheme, accountTheme = baiganio
 #   baiganio                        registrationAllowed = true
 #                                   resetPasswordAllowed = true
 #                                   registrationEmailAsUsername = true
@@ -32,8 +32,8 @@ CONFIG=(--config /tmp/kcadm-dev-login-theme.config)
   --realm master --user "$ADMIN_USER" --password "$ADMIN_PASSWORD"
 
 for realm in master baiganio baiganio-dev; do
-  "${KCADM[@]}" update "realms/$realm" "${CONFIG[@]}" -s loginTheme=baiganio
-  echo "$realm: loginTheme=baiganio"
+  "${KCADM[@]}" update "realms/$realm" "${CONFIG[@]}" -s loginTheme=baiganio -s emailTheme=baiganio -s accountTheme=baiganio
+  echo "$realm: loginTheme, emailTheme, accountTheme = baiganio"
 done
 
 "${KCADM[@]}" update realms/baiganio "${CONFIG[@]}" \
