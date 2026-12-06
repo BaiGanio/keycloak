@@ -1,0 +1,165 @@
+/* BaiGanio login theme, design "H2".
+   Loads after keycloak.v2's styles.css and PatternFly 5. Overrides only; no JavaScript. */
+
+@font-face { font-family: "Marcellus"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("../fonts/marcellus-latin.woff2") format("woff2"); }
+@font-face { font-family: "Albert Sans"; font-style: normal; font-weight: 400 600; font-display: swap;
+  src: url("../fonts/albert-sans-latin.woff2") format("woff2"); }
+
+:root {
+  --bg-ink: #f1eee6;
+  --bg-muted: #a9b0ba;
+  --bg-slate: rgba(24, 30, 40, .74);
+  --bg-gold: #d9a441;
+  --bg-gold-hover: #e6b65a;
+  --bg-gold-text: #e2b75e;
+  --bg-on-gold: #1c1a14;
+  --bg-field: rgba(10, 14, 20, .55);
+
+  --pf-v5-global--FontFamily--text: "Albert Sans", system-ui, sans-serif;
+  --pf-v5-global--FontFamily--heading: "Marcellus", Georgia, serif;
+  --pf-v5-global--link--Color: var(--bg-gold-text);
+  --pf-v5-global--link--Color--hover: var(--bg-gold-hover);
+  --pf-v5-global--primary-color--100: var(--bg-gold);
+  --pf-v5-global--active-color--100: var(--bg-gold);
+}
+html.login-pf { color-scheme: dark; }
+
+/* Picture. Wide screens: the sharp picture keeps the guardian's crown and the traveller in view
+   (at most 118% of the window height, so only a thin band is cut top and bottom); a blurred copy fills
+   any space at the sides, and the sharp picture fades into it. Tall screens: the picture covers.
+   hero.jpg is not in git (no licence yet); without it the slate colour shows. */
+.login-pf body { background: #2b333f; font-family: var(--pf-v5-global--FontFamily--text); color: var(--bg-ink); }
+html.login-pf::before, .login-pf body::before, .login-pf body::after {
+  content: ""; position: fixed; pointer-events: none; z-index: 0;
+}
+html.login-pf::before {               /* blurred fill */
+  inset: -60px;
+  background: url("../img/hero.jpg") center / cover no-repeat;
+  filter: blur(36px) saturate(.7) brightness(.7);
+}
+.login-pf body::before {              /* sharp picture */
+  --bg-pic-h: min(77.88vw, 118vh);    /* 77.88vw = full width; 1233 / 960 = 1.284 */
+  --bg-pic-w: min(100vw, 151.5vh);
+  inset: 0;
+  background: url("../img/hero.jpg") 50% 45% / var(--bg-pic-w) var(--bg-pic-h) no-repeat;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent) 50% 45% / var(--bg-pic-w) var(--bg-pic-h) no-repeat;
+          mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent) 50% 45% / var(--bg-pic-w) var(--bg-pic-h) no-repeat;
+}
+.login-pf body::after {               /* veil: seats the card and the corner texts */
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(20,26,35,0) 55%, rgba(20,26,35,.45) 100%),
+    linear-gradient(180deg, rgba(20,26,35,.35) 0%, rgba(20,26,35,0) 14%, rgba(20,26,35,0) 86%, rgba(20,26,35,.4) 100%);
+}
+
+/* Layout: card on the right, vertically centred. */
+.pf-v5-c-login { position: relative; z-index: 1; min-height: 100vh; display: flex; align-items: center; padding: 88px 0; }
+.pf-v5-c-login__container {
+  display: flex !important; flex-direction: column; align-items: flex-end; grid-template-columns: none;
+  width: 100%; max-width: none; margin: 0; padding: 0 max(32px, 4.5vw);
+}
+
+/* Brand mark, top left. The realm display name is the text. */
+#kc-header { position: fixed; top: 28px; left: 40px; margin: 0; padding: 0; z-index: 2; }
+#kc-header-wrapper {
+  font-family: "Marcellus", Georgia, serif; font-size: 22px; letter-spacing: .02em;
+  text-transform: none; text-align: left; line-height: 1.2;
+  color: var(--bg-gold-text) !important; text-shadow: 0 1px 12px rgba(0,0,0,.5);
+}
+div.kc-logo-text { background: none; width: auto; height: auto; margin: 0; }
+div.kc-logo-text span { display: inline; }
+
+/* The card. */
+.pf-v5-c-login__main {
+  width: 400px; max-width: 100%; margin: 0 0 0 auto;
+  background: var(--bg-slate) !important;
+  backdrop-filter: blur(16px) saturate(.8); -webkit-backdrop-filter: blur(16px) saturate(.8);
+  border: 1px solid rgba(217,164,65,.3); border-radius: 6px;
+  box-shadow: 0 30px 70px rgba(0,0,0,.45);
+  color: var(--bg-ink);
+}
+.pf-v5-c-login__main-header { border-top: 0; padding: 40px 40px 0; display: block; }
+.pf-v5-c-login__main-body { padding: 0 40px; }
+.pf-v5-c-login__main-footer { padding: 0 40px 32px; }
+.pf-v5-c-login__main-footer:empty { display: none; }
+
+#kc-page-title { font-family: "Marcellus", Georgia, serif; font-weight: 400; font-size: 40px; line-height: 1.1; color: var(--bg-ink); }
+#bg-client-context { margin: 6px 0 28px; color: var(--bg-muted); }
+#bg-client-context strong { color: var(--bg-ink); font-weight: 600; }
+
+/* Fields. */
+.pf-v5-c-form__label-text { color: #dfe3e8; font-weight: 500; }
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--BackgroundColor: var(--bg-field);
+  --pf-v5-c-form-control--before--BorderColor: #4a5464;
+  --pf-v5-c-form-control--after--BorderColor: transparent;
+  --pf-v5-c-form-control--hover--after--BorderColor: var(--bg-gold);
+  --pf-v5-c-form-control--focus--after--BorderColor: var(--bg-gold);
+  border-radius: 4px;
+}
+.pf-v5-c-form-control > input, .pf-v5-c-form-control > select { color: var(--bg-ink); }
+.pf-v5-c-form-control:focus-within { outline: 2px solid rgba(217,164,65,.6); outline-offset: 1px; }
+
+/* Buttons. */
+.pf-v5-c-button.pf-m-primary {
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--bg-gold);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--bg-gold-hover);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--bg-gold-hover);
+  --pf-v5-c-button--m-primary--active--BackgroundColor: var(--bg-gold-hover);
+  --pf-v5-c-button--m-primary--Color: var(--bg-on-gold);
+  --pf-v5-c-button--m-primary--hover--Color: var(--bg-on-gold);
+  --pf-v5-c-button--m-primary--focus--Color: var(--bg-on-gold);
+  --pf-v5-c-button--m-primary--active--Color: var(--bg-on-gold);
+  font-weight: 600; border-radius: 4px;
+}
+.pf-v5-c-button:focus-visible { outline: 2px solid var(--bg-gold); outline-offset: 2px; }
+#kc-registration, #kc-info-wrapper { color: var(--bg-muted); }
+#kc-registration a { white-space: nowrap; }
+a { text-decoration: underline; text-underline-offset: 2px; }
+
+/* Sign-up: wider card, short fields side by side, so the form fits one screen. */
+[data-page-id="login-register"] .pf-v5-c-login__main { width: 520px; }
+[data-page-id="login-register"] .pf-v5-c-login { padding: 64px 0 56px; }
+#kc-register-form { grid-template-columns: 1fr 1fr; column-gap: 16px; row-gap: 14px; }
+#kc-register-form > * { grid-column: 1 / -1; }
+#kc-register-form > .pf-v5-c-form__group:has(#password),
+#kc-register-form > .pf-v5-c-form__group:has(#password-confirm),
+#kc-register-form > .pf-v5-c-form__group:has(#firstName),
+#kc-register-form > .pf-v5-c-form__group:has(#lastName) { grid-column: auto; }
+[data-page-id="login-register"] #kc-page-title { font-size: 34px; }
+[data-page-id="login-register"] #bg-client-context { margin-bottom: 16px; }
+[data-page-id="login-register"] .subtitle { font-size: 13px; color: var(--bg-muted); }
+
+/* Page footer: artwork credit, bottom left. */
+#bg-page-footer {
+  position: fixed; bottom: 22px; left: 40px; right: 40px; z-index: 1;
+  font-size: 13px; color: #c9cdd3; text-shadow: 0 1px 8px rgba(0,0,0,.6);
+}
+
+/* Phones and other tall screens: card centred and almost clear, so the guardian shows through. */
+@media (max-aspect-ratio: 1/1) {
+  .login-pf body::before { background-size: cover; background-position: 56% 0%; -webkit-mask: none; mask: none; }
+  .pf-v5-c-login { padding: 72px 0 24px; }
+  .pf-v5-c-login__container { align-items: stretch; padding: 0 16px; }
+  #kc-header { top: 18px; left: 20px; }
+  .pf-v5-c-login__main {
+    width: auto; margin: 0;
+    background: rgba(24,30,40,.12) !important;
+    backdrop-filter: blur(1px); -webkit-backdrop-filter: blur(1px);
+    border-color: rgba(217,164,65,.35);
+    text-shadow: 0 1px 6px rgba(0,0,0,.85);
+  }
+  .pf-v5-c-login__main .pf-v5-c-button { text-shadow: none; }
+  .pf-v5-c-login__main-header { padding: 26px 22px 0; }
+  .pf-v5-c-login__main-body { padding: 0 22px; }
+  .pf-v5-c-login__main-footer { padding: 0 22px 22px; }
+  #kc-page-title { font-size: 32px; }
+  #bg-client-context { margin-bottom: 20px; }
+  #bg-page-footer { display: none; }
+  [data-page-id="login-register"] .pf-v5-c-login__main { width: auto; }
+  #kc-register-form { grid-template-columns: 1fr; }
+  #kc-register-form > .pf-v5-c-form__group { grid-column: 1 / -1 !important; }
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

@@ -49,9 +49,15 @@
           }
         }
       ],
-      "redirectUris": ["https://localhost:44364/swagger/oauth2-redirect.html"],
-      "webOrigins": ["https://localhost:44364"],
-      "attributes": { "pkce.code.challenge.method": "S256" }
+      "redirectUris": [
+        "https://localhost:44364/swagger/oauth2-redirect.html"
+      ],
+      "webOrigins": [
+        "https://localhost:44364"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
     },
     {
       "clientId": "baiganio-web",
@@ -75,9 +81,15 @@
           }
         }
       ],
-      "redirectUris": ["http://localhost:4299/"],
-      "webOrigins": ["http://localhost:4299"],
-      "attributes": { "pkce.code.challenge.method": "S256" }
+      "redirectUris": [
+        "http://localhost:4299/"
+      ],
+      "webOrigins": [
+        "http://localhost:4299"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
     },
     {
       "clientId": "cosmic-origins-web",
@@ -101,9 +113,15 @@
           }
         }
       ],
-      "redirectUris": ["http://localhost:4300/"],
-      "webOrigins": ["http://localhost:4300"],
-      "attributes": { "pkce.code.challenge.method": "S256" }
+      "redirectUris": [
+        "http://localhost:4300/"
+      ],
+      "webOrigins": [
+        "http://localhost:4300"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
     },
     {
       "clientId": "dev-spa",
@@ -134,7 +152,9 @@
         "http://localhost:5173/*",
         "http://localhost:8000/*"
       ],
-      "webOrigins": ["+"],
+      "webOrigins": [
+        "+"
+      ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "http://localhost:3000/*##http://localhost:4200/*##http://localhost:5173/*##http://localhost:8000/*"
@@ -226,8 +246,21 @@
       "lastName": "Admin",
       "emailVerified": true,
       "enabled": true,
-      "credentials": [{ "type": "password", "value": "DevPass123!", "temporary": false }],
-      "clientRoles": { "bgapi-api": ["admin"] }
+      "credentials": [
+        {
+          "type": "password",
+          "value": "DevPass123!",
+          "temporary": false
+        }
+      ],
+      "clientRoles": {
+        "bgapi-api": [
+          "admin"
+        ]
+      },
+      "realmRoles": [
+        "default-roles-baiganio-dev"
+      ]
     },
     {
       "username": "dev-user",
@@ -236,8 +269,21 @@
       "lastName": "User",
       "emailVerified": true,
       "enabled": true,
-      "credentials": [{ "type": "password", "value": "DevPass123!", "temporary": false }],
-      "clientRoles": { "bgapi-api": ["user"] }
+      "credentials": [
+        {
+          "type": "password",
+          "value": "DevPass123!",
+          "temporary": false
+        }
+      ],
+      "clientRoles": {
+        "bgapi-api": [
+          "user"
+        ]
+      },
+      "realmRoles": [
+        "default-roles-baiganio-dev"
+      ]
     },
     {
       "username": "dev-viewer",
@@ -246,8 +292,21 @@
       "lastName": "Viewer",
       "emailVerified": true,
       "enabled": true,
-      "credentials": [{ "type": "password", "value": "DevPass123!", "temporary": false }],
-      "clientRoles": { "bgapi-api": ["viewer"] }
+      "credentials": [
+        {
+          "type": "password",
+          "value": "DevPass123!",
+          "temporary": false
+        }
+      ],
+      "clientRoles": {
+        "bgapi-api": [
+          "viewer"
+        ]
+      },
+      "realmRoles": [
+        "default-roles-baiganio-dev"
+      ]
     },
     {
       "username": "dev-norole",
@@ -256,7 +315,16 @@
       "lastName": "NoRole",
       "emailVerified": true,
       "enabled": true,
-      "credentials": [{ "type": "password", "value": "DevPass123!", "temporary": false }]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "DevPass123!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-baiganio-dev"
+      ]
     },
     {
       "username": "dev-unverified",
@@ -265,8 +333,21 @@
       "lastName": "Unverified",
       "emailVerified": false,
       "enabled": true,
-      "credentials": [{ "type": "password", "value": "DevPass123!", "temporary": false }],
-      "clientRoles": { "bgapi-api": ["user"] }
+      "credentials": [
+        {
+          "type": "password",
+          "value": "DevPass123!",
+          "temporary": false
+        }
+      ],
+      "clientRoles": {
+        "bgapi-api": [
+          "user"
+        ]
+      },
+      "realmRoles": [
+        "default-roles-baiganio-dev"
+      ]
     },
     {
       "username": "dev-disabled",
@@ -275,29 +356,62 @@
       "lastName": "Disabled",
       "emailVerified": true,
       "enabled": false,
-      "credentials": [{ "type": "password", "value": "DevPass123!", "temporary": false }],
-      "clientRoles": { "bgapi-api": ["user"] }
+      "credentials": [
+        {
+          "type": "password",
+          "value": "DevPass123!",
+          "temporary": false
+        }
+      ],
+      "clientRoles": {
+        "bgapi-api": [
+          "user"
+        ]
+      },
+      "realmRoles": [
+        "default-roles-baiganio-dev"
+      ]
     },
     {
       "username": "service-account-dev-service",
       "enabled": true,
       "serviceAccountClientId": "dev-service",
-      "clientRoles": { "bgapi-api": ["user"] }
+      "clientRoles": {
+        "bgapi-api": [
+          "user"
+        ]
+      }
     },
     {
       "username": "service-account-cosmic-importer",
       "enabled": true,
       "serviceAccountClientId": "cosmic-importer",
-      "clientRoles": { "bgapi-api": ["cosmic-import"] }
+      "clientRoles": {
+        "bgapi-api": [
+          "cosmic-import"
+        ]
+      }
     }
   ],
   "roles": {
     "client": {
       "bgapi-api": [
-        { "name": "admin", "description": "Full API access" },
-        { "name": "user", "description": "Standard API access" },
-        { "name": "viewer", "description": "Read-only API access" },
-        { "name": "cosmic-import", "description": "Write Cosmic Origins catalog data (import script only)" }
+        {
+          "name": "admin",
+          "description": "Full API access"
+        },
+        {
+          "name": "user",
+          "description": "Standard API access"
+        },
+        {
+          "name": "viewer",
+          "description": "Read-only API access"
+        },
+        {
+          "name": "cosmic-import",
+          "description": "Write Cosmic Origins catalog data (import script only)"
+        }
       ]
     }
   },

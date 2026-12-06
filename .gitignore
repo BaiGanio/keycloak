@@ -417,3 +417,6 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# Login theme hero picture: no licence yet (issue #16), never commit it.
+themes/baiganio/login/resources/img/hero.jpg

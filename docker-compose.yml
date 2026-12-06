@@ -47,6 +47,8 @@ services:
       - ./k8s/realm/baiganio-realm.json:/opt/keycloak/data/import/baiganio-realm.json:ro
       # Local-only throwaway realm with known test users. Never deployed. See dev/realm/.
       - ./dev/realm/baiganio-dev-realm.json:/opt/keycloak/data/import/baiganio-dev-realm.json:ro
+      # BaiGanio login theme (design H2). start-dev turns the theme cache off, so CSS edits show on reload.
+      - ./themes/baiganio:/opt/keycloak/themes/baiganio:ro
     ports:
       - "127.0.0.1:8080:8080"
 
