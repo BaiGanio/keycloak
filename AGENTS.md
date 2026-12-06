@@ -110,7 +110,8 @@ zones with the largest blast radius if changed carelessly:
 - **`k8s/keycloak.yaml` env vars ↔ `keycloak-credentials` Secret keys** — the
   Deployment references `postgres-password` and `bootstrap-admin-password` by
   name; renaming a key on either side breaks Keycloak startup with no obvious
-  error beyond a crash-loop.
+  error beyond a crash-loop. `smtp-password` is mounted as the vault file
+  `baiganio_smtp__password`; a missing key keeps the Pod in `ContainerCreating`.
 - **`k8s/ingress.yaml` `X-Forwarded-*` headers ↔ `KC_PROXY_HEADERS`/`KC_HOSTNAME`
   in `keycloak.yaml`** — these three must agree, or OIDC redirect URIs and issuer
   validation break for every client.
@@ -130,6 +131,7 @@ validate/dry-run step before applying for real — each of `AZURE.md` and
 |----------|-----|
 | `azure/main.bicep` ↔ `azure/azuredeploy.json` | ARM JSON is compiled from bicep; hand-editing the JSON causes silent drift from the real source. |
 | `k8s/keycloak.yaml` ↔ k8s Secret `keycloak-credentials` | Env vars pull specific secret keys by name; a rename on either side breaks startup silently. |
+| `k8s/keycloak.yaml` vault mount ↔ realm `smtpServer.password` | Secret key `smtp-password` becomes file `baiganio_smtp__password`, which `${vault.smtp_password}` reads; rename either side and mail stops (sign-up with email checks breaks). |
 | `k8s/backup.yaml` ↔ k8s Secret `keycloak-credentials` | The backup CronJob reads the same `postgres-password` key; a rename stops the nightly dump silently, because nothing else reports a missing backup. |
 | `k8s/ingress.yaml` ↔ `k8s/keycloak.yaml` (`KC_HOSTNAME`, `KC_PROXY_HEADERS`) | Reverse-proxy headers and Keycloak's hostname/proxy config must agree or OIDC redirects break. |
 | `.github/workflows/publish-k3s.yml` ↔ `k8s/flux/keycloak-sync.yaml` | Flux pulls from the OCI artifact this workflow publishes; they must reference the same GHCR repository. |

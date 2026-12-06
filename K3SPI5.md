@@ -143,15 +143,18 @@ read -rsp 'Temporary Keycloak admin password: ' KEYCLOAK_BOOTSTRAP_ADMIN_PASSWOR
 printf '\n'
 read -rsp 'BGAPI Swagger user password: ' KEYCLOAK_BGAPI_SWAGGER_PASSWORD
 printf '\n'
+read -rsp 'SendGrid SMTP key (starts with SG.): ' KEYCLOAK_SMTP_PASSWORD
+printf '\n'
 
-printf 'postgres-password=%s\nbootstrap-admin-password=%s\nbgapi-swagger-password=%s\n' \
+printf 'postgres-password=%s\nbootstrap-admin-password=%s\nbgapi-swagger-password=%s\nsmtp-password=%s\n' \
   "$KEYCLOAK_POSTGRES_PASSWORD" \
   "$KEYCLOAK_BOOTSTRAP_ADMIN_PASSWORD" \
-  "$KEYCLOAK_BGAPI_SWAGGER_PASSWORD" |
+  "$KEYCLOAK_BGAPI_SWAGGER_PASSWORD" \
+  "$KEYCLOAK_SMTP_PASSWORD" |
   sudo kubectl --namespace keycloak create secret generic keycloak-credentials \
     --from-env-file=/dev/stdin
 
-unset KEYCLOAK_POSTGRES_PASSWORD KEYCLOAK_BOOTSTRAP_ADMIN_PASSWORD KEYCLOAK_BGAPI_SWAGGER_PASSWORD
+unset KEYCLOAK_POSTGRES_PASSWORD KEYCLOAK_BOOTSTRAP_ADMIN_PASSWORD KEYCLOAK_BGAPI_SWAGGER_PASSWORD KEYCLOAK_SMTP_PASSWORD
 ```
 
 Apply only the Flux source configuration directly from GitHub:
@@ -285,15 +288,18 @@ read -rsp 'Temporary Keycloak admin password: ' KEYCLOAK_BOOTSTRAP_ADMIN_PASSWOR
 printf '\n'
 read -rsp 'BGAPI Swagger user password: ' KEYCLOAK_BGAPI_SWAGGER_PASSWORD
 printf '\n'
+read -rsp 'SendGrid SMTP key (starts with SG.): ' KEYCLOAK_SMTP_PASSWORD
+printf '\n'
 
-printf 'postgres-password=%s\nbootstrap-admin-password=%s\nbgapi-swagger-password=%s\n' \
+printf 'postgres-password=%s\nbootstrap-admin-password=%s\nbgapi-swagger-password=%s\nsmtp-password=%s\n' \
   "$KEYCLOAK_POSTGRES_PASSWORD" \
   "$KEYCLOAK_BOOTSTRAP_ADMIN_PASSWORD" \
-  "$KEYCLOAK_BGAPI_SWAGGER_PASSWORD" |
+  "$KEYCLOAK_BGAPI_SWAGGER_PASSWORD" \
+  "$KEYCLOAK_SMTP_PASSWORD" |
   sudo kubectl --namespace keycloak create secret generic keycloak-credentials \
     --from-env-file=/dev/stdin
 
-unset KEYCLOAK_POSTGRES_PASSWORD KEYCLOAK_BOOTSTRAP_ADMIN_PASSWORD KEYCLOAK_BGAPI_SWAGGER_PASSWORD
+unset KEYCLOAK_POSTGRES_PASSWORD KEYCLOAK_BOOTSTRAP_ADMIN_PASSWORD KEYCLOAK_BGAPI_SWAGGER_PASSWORD KEYCLOAK_SMTP_PASSWORD
 
 sudo kubectl --namespace flux-system annotate ocirepository/keycloak \
   reconcile.fluxcd.io/requestedAt="$(date +%s)" --overwrite
@@ -458,6 +464,42 @@ unset COSMIC_IMPORTER_SECRET
 
 Expected: `"aud": "bgapi-api"` and `"roles": ["cosmic-import"]`.
 
+## Add the SendGrid SMTP key to an existing Secret
+
+A Secret made before email support has no `smtp-password` key. The Deployment
+needs it: without it, the new Pod stays in `ContainerCreating` and the old
+Pod keeps running. Add the key **before** the change reaches Flux.
+
+`printf` is a shell builtin, so the key is not visible in the process list:
+
+```bash
+read -rsp 'SendGrid SMTP key (starts with SG.): ' KEYCLOAK_SMTP_PASSWORD
+printf '\n'
+printf '{"stringData":{"smtp-password":"%s"}}' "$KEYCLOAK_SMTP_PASSWORD" |
+  sudo kubectl --namespace keycloak patch secret keycloak-credentials \
+    --type merge --patch-file /dev/stdin
+unset KEYCLOAK_SMTP_PASSWORD
+```
+
+Check that the key exists and has the right length (prints `69`), without
+showing it:
+
+```bash
+sudo kubectl --namespace keycloak get secret keycloak-credentials \
+  -o jsonpath='{.data.smtp-password}' | base64 -d | wc -c
+```
+
+After Flux applies the Deployment, check the vault file in the Pod:
+
+```bash
+sudo kubectl --namespace keycloak exec deployment/keycloak -- \
+  ls -l /opt/keycloak/vault
+```
+
+Expected: one file, `baiganio_smtp__password`. The realm's SMTP settings
+(`smtpServer`) are not on the Pi yet; they come with the sign-up migration
+(see `trash/plans/gdpr-signup.md`, step 2).
+
 ## First architecture
 
 The first deployed architecture is:
@@ -494,7 +536,7 @@ Kubernetes resources:
 | Resource | First-iteration purpose |
 | --- | --- |
 | Namespace | Keep the deployment isolated as `keycloak` |
-| Secret | Supply database and bootstrap credentials without committing values |
+| Secret | Supply database, bootstrap, and SMTP credentials without committing values |
 | PostgreSQL workload | Run one PostgreSQL instance in the cluster |
 | PostgreSQL PVC | Keep database files on the Pi's SSD |
 | Keycloak Deployment | Run one production-mode Keycloak replica initially |
@@ -522,6 +564,14 @@ environment-variable prefix. Keycloak otherwise evaluates expressions in
 ordinary `KC_` values and can silently alter passwords containing `$`;
 `KCRAW_` preserves the exact credential bytes stored in the Kubernetes
 Secret.
+
+The SendGrid SMTP key is not an environment variable. The Deployment mounts
+only the `smtp-password` key of `keycloak-credentials` as the file
+`/opt/keycloak/vault/baiganio_smtp__password` (Keycloak file vault,
+`KC_VAULT=file`). The realm stores only `${vault.smtp_password}`, and
+Keycloak reads the file when it sends a mail. The key is therefore never in
+the database or a realm export. If the Secret has no `smtp-password` key, the
+Pod does not start.
 
 ## Cloudflare Tunnel and TLS boundary
 

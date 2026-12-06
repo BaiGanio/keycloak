@@ -66,10 +66,41 @@ The script needs `jq` and is safe to run twice. It sets, on local Docker only:
 
 - `loginTheme=baiganio` on `master`, `baiganio`, and `baiganio-dev`;
 - on `baiganio`: sign-up on, "Forgot password?" on, the email is the
-  username, first and last name optional, login events kept 30 days.
+  username, first and last name optional, login events kept 30 days;
+- on `baiganio`: email through SendGrid SMTP (`smtp.sendgrid.net:587`,
+  STARTTLS, user `apikey`, from `BaiGanio <no-reply@baiganio.io>`);
+- on `baiganio`: email checks (`verifyEmail`) on **only** when the SMTP key
+  file exists (see below). Without it, they stay off, because a new user could
+  never finish sign-up.
 
-Email checks stay off: there is no mail server yet, so a new user could never
-finish sign-up. "Forgot password?" shows but cannot send an email yet.
+### Email: SendGrid key in the local vault
+
+Keycloak reads the SMTP password from a file vault, not from the realm. The
+realm stores only the text `${vault.smtp_password}`. Keycloak reads the file
+when it sends a mail, so the key is never in the database, a realm export, or
+git.
+
+`docker-compose.yml` mounts `dev/vault/` (git-ignored) read-only at
+`/opt/keycloak/vault`. The file name is the realm, an underscore, then the key
+with each `_` doubled: `baiganio_smtp__password`.
+
+Put the SendGrid key in place. Copy only the key (it starts with `SG.`) from
+your password manager, then run:
+
+```bash
+umask 077 && pbpaste | tr -d '\r\n' > dev/vault/baiganio_smtp__password \
+  && pbcopy < /dev/null && wc -c < dev/vault/baiganio_smtp__password
+```
+
+The last line must print `69`. Then run `./scripts/dev-login-theme.sh` again
+to turn on email checks.
+
+Test it: in the admin console, give the `master` user `admin` an email
+address, then open realm `baiganio` → **Realm settings** → **Email** →
+**Test connection**. The mail comes from `BaiGanio <no-reply@baiganio.io>`.
+
+The SendGrid free trial ends **2027-02-04**. Brevo replaces it: only the host,
+port, user, and the vault file change.
 
 Open the login page an app sees, and the sign-up page from its
 "Create an account" link:
