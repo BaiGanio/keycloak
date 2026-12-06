@@ -291,8 +291,6 @@
     </main>
   </div>
 </div>
-<#-- BaiGanio: page footer, outside the card -->
-<footer id="bg-page-footer"><span>${msg("bgArtworkCredit")}</span></footer>
 </body>
 </html>
 </#macro>

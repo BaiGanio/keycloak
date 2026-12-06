@@ -132,11 +132,6 @@ a { text-decoration: underline; text-underline-offset: 2px; }
 [data-page-id="login-register"] .subtitle { font-size: 13px; color: var(--bg-muted); }
 
 /* Page footer: artwork credit, bottom left. */
-#bg-page-footer {
-  position: fixed; bottom: 22px; left: 40px; right: 40px; z-index: 1;
-  font-size: 13px; color: #c9cdd3; text-shadow: 0 1px 8px rgba(0,0,0,.6);
-}
-
 /* Phones and other tall screens: card centred and almost clear, so the guardian shows through. */
 @media (max-aspect-ratio: 1/1) {
   .login-pf body::before { background-size: cover; background-position: 56% 0%; -webkit-mask: none; mask: none; }
@@ -156,7 +151,6 @@ a { text-decoration: underline; text-underline-offset: 2px; }
   .pf-v5-c-login__main-footer { padding: 0 22px 22px; }
   #kc-page-title { font-size: 32px; }
   #bg-client-context { margin-bottom: 20px; }
-  #bg-page-footer { display: none; }
   [data-page-id="login-register"] .pf-v5-c-login__main { width: auto; }
   #kc-register-form { grid-template-columns: 1fr; }
   #kc-register-form > .pf-v5-c-form__group { grid-column: 1 / -1 !important; }
