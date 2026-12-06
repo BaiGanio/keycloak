@@ -41,11 +41,21 @@ A second, local-only realm, `baiganio-dev`, is mounted next to it from
 passwords for app development, and it is never deployed. Reset only that realm
 with `./scripts/reset-dev-realm.sh`. See [`DEV_REALM.md`](DEV_REALM.md).
 
-### Login theme and self sign-up (local only)
+### BaiGanio themes and self sign-up (local only)
 
-`docker-compose.yml` mounts the BaiGanio login theme from
-`themes/baiganio/login/`. Keycloak in `start-dev` does not cache themes, so
-CSS changes show after a browser reload.
+`docker-compose.yml` mounts the BaiGanio themes from `themes/baiganio/`:
+
+- `login/`: the sign-in and sign-up pages (design H2);
+- `email/`: every mail Keycloak sends. One frame (slate header with the
+  Ganio picture, white card, short footer), a gold button for the main mails,
+  BaiGanio subjects, and a plain-text version of each mail. The picture is
+  loaded from `https://baiganio.github.io/images/Ganio.jpg`; it is not in git;
+- `account/`: a light reskin of Keycloak's Account Console (BaiGanio logo,
+  slate top bar, gold buttons, the login fonts). The console itself is
+  Keycloak's.
+
+Keycloak in `start-dev` does not cache themes, so changes show after a
+browser reload, and the next mail uses the new email templates.
 
 The hero picture is **not in git**: it has no licence yet. To see it locally,
 copy your own copy to:
@@ -64,7 +74,8 @@ After `docker compose up -d`, turn on the theme and the sign-up settings:
 
 The script needs `jq` and is safe to run twice. It sets, on local Docker only:
 
-- `loginTheme=baiganio` on `master`, `baiganio`, and `baiganio-dev`;
+- `loginTheme`, `emailTheme`, and `accountTheme` = `baiganio` on `master`,
+  `baiganio`, and `baiganio-dev`;
 - on `baiganio`: sign-up on, "Forgot password?" on, the email is the
   username, first and last name optional, login events kept 30 days;
 - on `baiganio`: email through SendGrid SMTP (`smtp.sendgrid.net:587`,
