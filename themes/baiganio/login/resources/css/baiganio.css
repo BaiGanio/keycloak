@@ -119,15 +119,12 @@ div.kc-logo-text span { display: inline; }
 a { text-decoration: underline; text-underline-offset: 2px; }
 
 /* Sign-up: wider card, short fields side by side, so the form fits one screen. */
-[data-page-id="login-register"] .pf-v5-c-login__main { width: 520px; }
-[data-page-id="login-register"] .pf-v5-c-login { padding: 64px 0 56px; }
-#kc-register-form { grid-template-columns: 1fr 1fr; column-gap: 16px; row-gap: 14px; }
+/* Sign-up uses the same 400px card as sign-in. Only the two optional names share a row. */
+[data-page-id="login-register"] .pf-v5-c-login { padding: 48px 0 40px; }
+#kc-register-form { grid-template-columns: 1fr 1fr; column-gap: 12px; row-gap: 14px; }
 #kc-register-form > * { grid-column: 1 / -1; }
-#kc-register-form > .pf-v5-c-form__group:has(#password),
-#kc-register-form > .pf-v5-c-form__group:has(#password-confirm),
 #kc-register-form > .pf-v5-c-form__group:has(#firstName),
 #kc-register-form > .pf-v5-c-form__group:has(#lastName) { grid-column: auto; }
-[data-page-id="login-register"] #kc-page-title { font-size: 34px; }
 [data-page-id="login-register"] #bg-client-context { margin-bottom: 16px; }
 [data-page-id="login-register"] .subtitle { font-size: 13px; color: var(--bg-muted); }
 
@@ -151,7 +148,6 @@ a { text-decoration: underline; text-underline-offset: 2px; }
   .pf-v5-c-login__main-footer { padding: 0 22px 22px; }
   #kc-page-title { font-size: 32px; }
   #bg-client-context { margin-bottom: 20px; }
-  [data-page-id="login-register"] .pf-v5-c-login__main { width: auto; }
   #kc-register-form { grid-template-columns: 1fr; }
   #kc-register-form > .pf-v5-c-form__group { grid-column: 1 / -1 !important; }
 }
