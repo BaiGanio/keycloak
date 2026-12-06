@@ -88,6 +88,12 @@ spec:
                 secretKeyRef:
                   name: keycloak-credentials
                   key: bgapi-swagger-password
+            # File vault: ${vault.smtp_password} in realm "baiganio" reads
+            # /opt/keycloak/vault/baiganio_smtp__password when Keycloak sends mail.
+            - name: KC_VAULT
+              value: file
+            - name: KC_VAULT_DIR
+              value: /opt/keycloak/vault
             - name: KC_HEALTH_ENABLED
               value: "true"
             - name: KC_METRICS_ENABLED
@@ -129,6 +135,9 @@ spec:
           volumeMounts:
             - name: realm-import
               mountPath: /opt/keycloak/data/import
+              readOnly: true
+            - name: vault
+              mountPath: /opt/keycloak/vault
               readOnly: true
           ports:
             - name: http
@@ -173,3 +182,11 @@ spec:
         - name: realm-import
           configMap:
             name: realm-import
+        # Only the SMTP key becomes a file. The other Secret keys stay env-only.
+        # Secret key "smtp-password" must exist, or the Pod does not start.
+        - name: vault
+          secret:
+            secretName: keycloak-credentials
+            items:
+              - key: smtp-password
+                path: baiganio_smtp__password

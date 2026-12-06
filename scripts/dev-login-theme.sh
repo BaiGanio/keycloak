@@ -13,8 +13,11 @@
 #                                   registrationEmailAsUsername = true
 #                                   firstName, lastName optional
 #                                   eventsExpiration = 30 days
-# Email checks (verifyEmail) stay off until a mail server exists: without one,
-# a new user could never finish sign-up.
+#                                   smtpServer = SendGrid, password from the vault
+# The SMTP password is only a vault reference: ${vault.smtp_password}.
+# Keycloak reads the key from dev/vault/baiganio_smtp__password when it sends.
+# Email checks (verifyEmail) turn on only when that key file exists: without
+# working mail, a new user could never finish sign-up.
 #
 # Needs jq on the host. Safe to run twice. Usage, from the repo root, after "docker compose up -d":
 #   ./scripts/dev-login-theme.sh
@@ -47,3 +50,25 @@ echo "baiganio: registrationEmailAsUsername=true, firstName/lastName optional"
 # Login records (events): keep 30 days, not 180.
 "${KCADM[@]}" update realms/baiganio "${CONFIG[@]}" -s eventsExpiration=2592000
 echo "baiganio: eventsExpiration=30 days"
+
+# Email: SendGrid SMTP. Single quotes keep ${vault...} literal (no shell expansion).
+"${KCADM[@]}" update realms/baiganio "${CONFIG[@]}" -s 'smtpServer={
+  "host": "smtp.sendgrid.net",
+  "port": "587",
+  "starttls": "true",
+  "ssl": "false",
+  "auth": "true",
+  "user": "apikey",
+  "password": "${vault.smtp_password}",
+  "from": "no-reply@baiganio.io",
+  "fromDisplayName": "BaiGanio"
+}'
+echo "baiganio: smtpServer=smtp.sendgrid.net:587 STARTTLS, password from vault"
+
+if [ -s dev/vault/baiganio_smtp__password ]; then
+  "${KCADM[@]}" update realms/baiganio "${CONFIG[@]}" -s verifyEmail=true
+  echo "baiganio: verifyEmail=true (vault key file found)"
+else
+  "${KCADM[@]}" update realms/baiganio "${CONFIG[@]}" -s verifyEmail=false
+  echo "baiganio: verifyEmail=false (no dev/vault/baiganio_smtp__password, so no mail)"
+fi

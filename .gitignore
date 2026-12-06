@@ -420,3 +420,6 @@ FodyWeavers.xsd
 
 # Login theme hero picture: no licence yet (issue #16), never commit it.
 themes/baiganio/login/resources/img/hero.jpg
+
+# Local Keycloak vault: secret files (SMTP key), never commit them.
+dev/vault/
