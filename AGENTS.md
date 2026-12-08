@@ -45,7 +45,7 @@ a client integration fast never outranks either of the first two.
   "Change request" template:
   `gh issue create -R BaiGanio/baiganio-platform --template "Change request"`.
   Do not write change-request files in this repo. The brief here changes only after
-  the platform plan changes.
+  the platform plan changes. Platform work still to build is listed in `A2D.md`.
 
 ## Quick Start
 
