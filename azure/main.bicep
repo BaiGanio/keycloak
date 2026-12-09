@@ -254,6 +254,22 @@ resource keycloakApp 'Microsoft.Web/sites@2024-11-01' = {
           value: 'http://localhost:4300'
         }
         {
+          name: 'BGAPI_WEB_REDIRECT_URI_PUBLIC'
+          value: 'https://api.baiganio.io/signin-oidc'
+        }
+        {
+          name: 'BGAPI_WEB_POST_LOGOUT_URI_PUBLIC'
+          value: 'https://api.baiganio.io/signout-callback-oidc'
+        }
+        {
+          name: 'APERIO_REDIRECT_URI_PUBLIC'
+          value: 'https://aperio.live/auth/callback'
+        }
+        {
+          name: 'APERIO_POST_LOGOUT_URI_PUBLIC'
+          value: 'https://aperio.live/'
+        }
+        {
           name: 'JAVA_OPTS_KC_HEAP'
           value: '-XX:InitialRAMPercentage=20 -XX:MaxRAMPercentage=60'
         }

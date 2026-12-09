@@ -54,6 +54,7 @@ short on purpose — pick your scenario above and open its guide.
 | `dev/vault/` | Git-ignored local Keycloak vault: holds the SendGrid SMTP key file (see `DOCKER.md`) |
 | `scripts/dev-login-theme.sh` | Local Docker only: turns on the BaiGanio themes, self sign-up, SendGrid SMTP, and (with a key file) email checks |
 | `scripts/migrate-cosmic-origins.sh` | Adds `cosmic-importer` and `cosmic-import` to an existing realm (safe to run twice) |
+| `scripts/migrate-accounts.sh` | Brings an existing realm up to the accounts brief: email as username, delete account, `bgapi-web`, `bgapi-events`, `aperio-web` (safe to run twice; leaves sign-up off) |
 | `DEV_REALM.md` | Team note: how apps use the dev realm's test users and clients |
 | `azure/Dockerfile` | Azure-only wrapper image carrying the canonical realm file |
 | `azure/main.bicep` | Azure App Service and free-offer Azure SQL Database template |
@@ -72,10 +73,14 @@ short on purpose — pick your scenario above and open its guide.
 
 All three environments import the committed [`baiganio` realm](k8s/realm/baiganio-realm.json)
 on first boot. `master` remains reserved for administration. The realm contains
-the `bgapi-api`, `bgapi-swagger`, `baiganio-web`, `cosmic-origins-web`, and
-`cosmic-importer` clients, plus the `admin`, `user`, `viewer`, and `cosmic-import`
-roles on `bgapi-api`. `cosmic-importer` is a client-credentials client for the
-Cosmic Origins import script; only its service account has `cosmic-import`.
+the `bgapi-api`, `bgapi-swagger`, `baiganio-web`, `cosmic-origins-web`,
+`cosmic-importer`, `bgapi-web`, `bgapi-events`, and `aperio-web` clients, plus
+the `admin`, `user`, `viewer`, and `cosmic-import` roles on `bgapi-api` and the
+`aperio-user` role on `aperio-web`. `cosmic-importer` is a client-credentials
+client for the Cosmic Origins import script; only its service account has
+`cosmic-import`. `bgapi-events` lets BGAPI read realm events; `aperio-web` is
+Aperio's login. Every user can delete their own account. Self sign-up stays
+off until the legal pages exist (see `docs/briefs/accounts.md`).
 
 Realm import is creation-only on startup: a restart skips an existing realm.
 Later realm changes require an explicit, reviewed migration; they are not

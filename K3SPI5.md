@@ -362,10 +362,13 @@ curl --fail --silent \
 ```
 
 Expected clients are `bgapi-api`, `bgapi-swagger`, `baiganio-web`,
-`cosmic-origins-web`, and `cosmic-importer`; expected API roles are `admin`,
-`user`, `viewer`, and `cosmic-import`. A realm made before `cosmic-importer` was
-added does not have it yet: see
-[Add the Cosmic Origins import client to an already-existing realm](#add-the-cosmic-origins-import-client-to-an-already-existing-realm).
+`cosmic-origins-web`, `cosmic-importer`, `bgapi-web`, `bgapi-events`, and
+`aperio-web`; expected API roles are `admin`, `user`, `viewer`, and
+`cosmic-import`. A realm made before a client was added does not have it yet:
+see
+[Add the Cosmic Origins import client to an already-existing realm](#add-the-cosmic-origins-import-client-to-an-already-existing-realm)
+and
+[Add the accounts clients and settings to an already-existing realm](#add-the-accounts-clients-and-settings-to-an-already-existing-realm).
 
 ## Apply login-security settings to an already-existing realm
 
@@ -463,6 +466,82 @@ unset COSMIC_IMPORTER_SECRET
 ```
 
 Expected: `"aud": "bgapi-api"` and `"roles": ["cosmic-import"]`.
+
+## Add the accounts clients and settings to an already-existing realm
+
+`k8s/realm/baiganio-realm.json` now carries the accounts brief
+(`docs/briefs/accounts.md`, changes 1 to 7):
+
+- the email is the username; first and last name are optional; email checks
+  are on (`verifyEmail`);
+- the default roles include `account` → `delete-account`, and the required
+  action `delete_account` is on, so every user can delete their own account;
+- three confidential clients: `bgapi-web` (BGAPI pages), `bgapi-events` (BGAPI
+  reads realm events; its service account has only `realm-management` →
+  `view-events`), and `aperio-web` (Aperio login; full scope off, so its tokens
+  carry only `aperio-web` roles);
+- the client role `aperio-web` → `aperio-user`. Nobody gets it from the file.
+  The owner gives it by hand.
+
+Sign-up (`registrationAllowed`) and `TERMS_AND_CONDITIONS` stay **off**. They
+wait for the legal pages (`https://baiganio.github.io/legal/terms` and
+`https://baiganio.github.io/legal/privacy`). On 2026-12-09 both answered 404.
+
+Like the sections above, this does not reach a realm that already exists. Run
+the migration script on the Pi, from the root of this repo. It needs `jq`:
+
+```bash
+./scripts/migrate-accounts.sh
+# enter the Keycloak admin password when prompted
+```
+
+It is safe to run twice. Its last lines show:
+
+- the service account roles of `bgapi-events`. Expected:
+  `realm-management/view-events` only;
+- sign-up and `TERMS_AND_CONDITIONS`. Expected: `false` and
+  `enabled=false defaultAction=false`. The script does not change them;
+- a warning while the realm has no SMTP server (`smtpServer` is not on the Pi
+  yet). With email checks on, a user whose email is not verified cannot log in
+  until mail works. If the script counts such users, they stay locked out
+  until the SMTP settings come (`trash/plans/gdpr-signup.md`, steps 1 and 2).
+
+The redirect and logout URIs in the script are the same values as the
+`BGAPI_WEB_*` and `APERIO_*` variables in `k8s/keycloak.yaml`. Change both or
+neither.
+
+The script never sets a secret. Keycloak makes one per client. Read them in
+the admin console: realm `baiganio` → **Clients** → `bgapi-web`,
+`bgapi-events`, `aperio-web` → **Credentials**. Give the `bgapi-web` and
+`bgapi-events` secrets to BGAPI and the `aperio-web` secret to Aperio, through
+their own secret stores; never commit them.
+
+Check that `bgapi-events` can read events and nothing else (paste the secret
+when prompted):
+
+```bash
+read -rsp 'bgapi-events secret: ' BGAPI_EVENTS_SECRET
+printf '\n'
+events_token="$(curl --fail --silent \
+  --data-urlencode 'client_id=bgapi-events' \
+  --data-urlencode "client_secret=$BGAPI_EVENTS_SECRET" \
+  --data-urlencode 'grant_type=client_credentials' \
+  https://auth.baiganio.io/realms/baiganio/protocol/openid-connect/token |
+  jq -er .access_token)"
+unset BGAPI_EVENTS_SECRET
+curl --silent -o /dev/null -w 'events: %{http_code}\n' \
+  -H "Authorization: Bearer $events_token" \
+  'https://auth.baiganio.io/admin/realms/baiganio/events?max=1'
+curl --silent -o /dev/null -w 'users: %{http_code}\n' \
+  -H "Authorization: Bearer $events_token" \
+  'https://auth.baiganio.io/admin/realms/baiganio/users?max=1'
+unset events_token
+```
+
+Expected: `events: 200` and `users: 403`.
+
+Not yet on the Pi: the `aperio` login theme for `aperio-web` (brief change 10).
+The Pi runs the stock Keycloak image with no theme folder.
 
 ## Add the SendGrid SMTP key to an existing Secret
 

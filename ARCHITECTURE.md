@@ -22,12 +22,13 @@ flowchart LR
         swagger["Swagger UI<br/>bgapi-swagger"]
         baiganio["BaiGanio<br/>baiganio-web"]
         cosmic["Cosmic Origins<br/>cosmic-origins-web"]
+        aperio["Aperio<br/>aperio-web"]
         swagger -- "Bearer access token" --> api
         baiganio -- "Bearer access token" --> api
         cosmic -- "Bearer access token" --> api
     end
 
-    api["bgapi<br/>bgapi-api"]
+    api["bgapi<br/>bgapi-api · bgapi-web pages"]
     db[("Application database")]
     api --> db
 
@@ -37,6 +38,10 @@ flowchart LR
     keycloak -- "ID / access tokens" --> swagger
     keycloak -- "ID / access tokens" --> baiganio
     keycloak -- "ID / access tokens" --> cosmic
+    aperio -- "OIDC redirect (code + PKCE)" --> keycloak
+    keycloak -- "ID / access tokens (aud aperio-web only)" --> aperio
+    api -- "OIDC redirect (bgapi-web)" --> keycloak
+    api -- "read events (bgapi-events, client credentials)" --> keycloak
 
     api -. "issuer + signing-key + audience validation" .-> keycloak
 ```
@@ -70,6 +75,32 @@ credential values as ask-first, not act-freely.
 ## Current provisioning
 
 The committed `baiganio` realm is imported on first boot in Docker, Azure, and
-k3s. It contains three public PKCE browser clients and the `bgapi-api` resource
-client with `admin`, `user`, and `viewer` client roles. User creation and role
-assignment remain operational tasks; realm updates require explicit migrations.
+k3s. It contains:
+
+- three public PKCE browser clients: `bgapi-swagger`, `baiganio-web`,
+  `cosmic-origins-web`;
+- the `bgapi-api` resource client with `admin`, `user`, `viewer`, and
+  `cosmic-import` client roles;
+- `cosmic-importer`: client credentials, only `cosmic-import`;
+- `bgapi-web`: confidential, code + PKCE, for BGAPI's own server pages. Its
+  ID token holds the `bgapi-api` roles;
+- `bgapi-events`: client credentials. Its service account has only
+  `realm-management` → `view-events`. **BGAPI reads Keycloak's events** with it
+  (for example `DELETE_ACCOUNT`, to delete that person's data). It cannot read
+  or change users;
+- `aperio-web` with client role `aperio-user`: confidential, code + PKCE.
+  **Aperio trusts this realm** and checks the login itself (no proxy). Full
+  scope is off, so an Aperio token carries only `aperio-web` roles and
+  `aud: aperio-web`. It never works on BGAPI.
+
+One realm, `baiganio`, holds every person of every BaiGanio app. People sign
+up, sign in, change security settings, and delete their account in Keycloak;
+an app never takes a password or a 2FA code. Sign-up and the terms step stay
+off until the legal pages exist.
+
+Note: a token of a full-scope client (for example `baiganio-web`) for a user
+who has `aperio-user` also carries `aud: aperio-web`. Aperio must not accept a
+token only because of `aud`; it must also check `azp` (`aperio-web`).
+
+User creation and role assignment remain operational tasks; realm updates
+require explicit migrations (`scripts/migrate-*.sh`).

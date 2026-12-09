@@ -16,7 +16,7 @@ is moving its sign-up here (BGAPI epic #1696).
 ```mermaid
 flowchart LR
   user([Person]) -->|sign up / sign in| login["Login pages<br/>theme: baiganio (H2)"]
-  login -->|accept| terms["Terms + privacy pages<br/>BaiGanio website"]
+  login -->|accept| terms["Terms + privacy pages<br/>repo BaiGanio/legal"]
   login -->|verify email, reset password| smtp["SMTP: SendGrid now<br/>Brevo later"]
   smtp -->|email| user
   vault[("Keycloak vault<br/>smtp password file")] -. read at send time .-> smtp
@@ -87,7 +87,9 @@ Each step has its tests in [`gdpr-signup-tests.md`](gdpr-signup-tests.md).
 
 ### Step 4 — Terms and privacy
 
-- Pages live on the BaiGanio website (decision Q4 = A); one URL each.
+- Pages live in repo `BaiGanio/legal` (decision Q4, platform terms decision):
+  `https://baiganio.github.io/legal/terms` and
+  `https://baiganio.github.io/legal/privacy`.
 - Keycloak: required action `TERMS_AND_CONDITIONS` on, as a default action; a
   themed `terms.ftl` that links to both pages.
 - Login page footer: links to both pages (replaces the "Privacy" / "Help"
@@ -106,11 +108,13 @@ Each step has its tests in [`gdpr-signup-tests.md`](gdpr-signup-tests.md).
 
 ### Step 6 — BGAPI deletes and exports a person's data
 
-- Contract change: open a "Change request" issue in `BaiGanio/baiganio-platform`
-  first (new client, new role, new behaviour in BGAPI).
-- Keycloak: confidential client `bgapi-events`, client credentials only; its
-  service account gets `realm-management` → `view-events` (**RBAC: ask
-  first**).
+- Contract: done. The accounts brief (`docs/briefs/accounts.md`, change 5)
+  holds client `bgapi-events`.
+- Keycloak: **built** (2026-12-09). Confidential client `bgapi-events`, client
+  credentials only; its service account has only `realm-management` →
+  `view-events`. In both realm files; live realm through
+  `scripts/migrate-accounts.sh`.
+- BGAPI uses `bgapi-events` (not a BGAPI client) to read `DELETE_ACCOUNT` events.
 - BGAPI (its own repo, epic #1696): a daily job reads `DELETE_ACCOUNT` events
   and deletes that `sub`'s data; an "export my data" endpoint.
 - The job must run more often than the 30-day event retention.
@@ -153,7 +157,7 @@ See section 6.
 | Q1 | Data controller: the owner, as a person. Name and contact: **later**. |
 | Q2 | Email + password; email is the username; first and last name optional; no phone at sign-up. |
 | Q3 | SendGrid now (trial until 2027-02-04), Brevo later. |
-| Q4 | Privacy and terms pages on the BaiGanio website. |
+| Q4 | Follows the platform terms decision (BaiGanio/baiganio-platform#14): one terms page and one privacy notice for the BaiGanio Account, in repo `BaiGanio/legal` (not the website): `https://baiganio.github.io/legal/terms`, `https://baiganio.github.io/legal/privacy`. Minimum age 16. |
 | Q5 | Self-service "delete my account"; BGAPI deletes its data too. |
 | Q6 | Login events kept 30 days. |
 | Account page | C: light reskin of the Keycloak Account Console now; an app may add its own profile page later through the account API, with password / 2FA / delete sent to Keycloak pages. Never admin rights in an app. |

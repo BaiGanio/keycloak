@@ -132,6 +132,14 @@ spec:
               value: https://baiganio.github.io
             - name: COSMIC_ORIGINS_ORIGIN_LOCAL
               value: http://localhost:4300
+            - name: BGAPI_WEB_REDIRECT_URI_PUBLIC
+              value: https://api.baiganio.io/signin-oidc
+            - name: BGAPI_WEB_POST_LOGOUT_URI_PUBLIC
+              value: https://api.baiganio.io/signout-callback-oidc
+            - name: APERIO_REDIRECT_URI_PUBLIC
+              value: https://aperio.live/auth/callback
+            - name: APERIO_POST_LOGOUT_URI_PUBLIC
+              value: https://aperio.live/
           volumeMounts:
             - name: realm-import
               mountPath: /opt/keycloak/data/import

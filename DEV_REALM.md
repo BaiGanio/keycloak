@@ -59,6 +59,30 @@ All users have the same password: **`DevPass123!`**
 
 Every test user also has the realm's default roles, so they can open the
 Account Console: <http://localhost:8080/realms/baiganio-dev/account>.
+The default roles include `account` → `delete-account`: every user can delete
+their own account.
+
+### Sign-up and account actions
+
+Sign-up is on in this realm. The form asks only for the email (it is the
+username) and optional first and last names. Email checks are on, so Keycloak
+sets the password **after** the check. A new user gets three required actions:
+`TERMS_AND_CONDITIONS`, `VERIFY_EMAIL`, `UPDATE_PASSWORD`.
+
+This realm has no mail server. The email step shows "Failed to send email".
+To finish a test sign-up: admin console → **Users** → the user → turn on
+**Email verified**, remove the required actions, and set a password on the
+**Credentials** tab.
+
+Users made in the admin console also get `TERMS_AND_CONDITIONS`, and their
+username becomes their email.
+
+Security buttons in an app send the user to Keycloak with `kc_action`
+(`UPDATE_PASSWORD`, `CONFIGURE_TOTP`, `delete_account`). After
+`UPDATE_PASSWORD`, Keycloak goes back to the app with
+`kc_action_status=success`. After `delete_account`, Keycloak shows its own
+"User deleted successfully" page and does **not** go back to the app. A cancel
+goes back with `kc_action_status=cancelled`.
 
 ## 4. Clients
 
@@ -72,15 +96,27 @@ Account Console: <http://localhost:8080/realms/baiganio-dev/account>.
 | `dev-cli` | password login | Scripts, tests, and AI agents that need a token without a browser |
 | `dev-service` | client credentials | Server-to-server calls. Secret: `dev-service-secret`. Gets role `user`. |
 | `cosmic-importer` | client credentials | The Cosmic Origins import script. Secret: `cosmic-importer-secret`. Gets role `cosmic-import` only. |
+| `bgapi-web` | confidential, code + PKCE | BGAPI server pages at `https://localhost:44364/signin-oidc` (logout: `/signout-callback-oidc`). Secret: `bgapi-web-secret`. The ID token holds the `bgapi-api` roles. |
+| `bgapi-events` | client credentials | BGAPI reads realm events (for `DELETE_ACCOUNT`). Secret: `bgapi-events-secret`. Has only `realm-management` → `view-events`. |
+| `aperio-web` | confidential, code + PKCE | Aperio at `http://localhost:3000/auth/callback` (logout: `http://localhost:3000/`). Secret: `aperio-web-secret`. |
 
-Every token carries `aud: bgapi-api`.
+Tokens of `bgapi-swagger`, `baiganio-web`, `cosmic-origins-web`, `dev-spa`,
+`dev-cli`, `dev-service` and `cosmic-importer` always carry `aud: bgapi-api`.
+`aperio-web` tokens carry only `aud: aperio-web` and only `aperio-web` roles
+(full scope off), so they never work on BGAPI. `bgapi-events` tokens are only
+for the admin events API.
 
 Roles on `bgapi-api`: `admin`, `user`, `viewer`, and `cosmic-import`.
 Only `cosmic-importer` has `cosmic-import`. No test user has it. The role lets
 the import script write Cosmic Origins catalog data to BGAPI.
 
-In the real realm, `cosmic-importer` has no secret in git. Keycloak makes the
-secret. The admin reads it in the console.
+Role on `aperio-web`: `aperio-user`. No test user has it. To test Aperio, give
+it by hand: admin console → **Users** → the user → **Role mapping** →
+**Assign role** → filter by clients → `aperio-user`.
+
+In the real realm, `cosmic-importer`, `bgapi-web`, `bgapi-events` and
+`aperio-web` have no secret in git. Keycloak makes the secret. The admin reads
+it in the console.
 
 ## 5. Get a token from the command line
 
@@ -106,6 +142,24 @@ curl --fail --silent \
   http://localhost:8080/realms/baiganio-dev/protocol/openid-connect/token |
   jq -r .access_token
 ```
+
+As BGAPI's event reader (through `bgapi-events`), read the last account
+deletes:
+
+```bash
+EVENTS_TOKEN="$(curl --fail --silent \
+  -d client_id=bgapi-events \
+  -d client_secret=bgapi-events-secret \
+  -d grant_type=client_credentials \
+  http://localhost:8080/realms/baiganio-dev/protocol/openid-connect/token |
+  jq -r .access_token)"
+
+curl --fail --silent -H "Authorization: Bearer $EVENTS_TOKEN" \
+  'http://localhost:8080/admin/realms/baiganio-dev/events?type=DELETE_ACCOUNT' |
+  jq '[.[] | {time, userId}]'
+```
+
+The same token gets **403** on `/admin/realms/baiganio-dev/users`.
 
 Call your API with the token:
 
