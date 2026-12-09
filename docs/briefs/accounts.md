@@ -1,9 +1,9 @@
 # Brief: BaiGanio Account (keycloak)
 
-> Status: APPROVED 2026-12-08. Copied from baiganio-platform `plans/accounts/brief-keycloak.md`. Do not edit it here.
+> Status: APPROVED 2026-12-08. Changed 2026-12-09 (#16, #17). Copied from baiganio-platform `plans/accounts/brief-keycloak.md`. Do not edit it here.
 > To change it, open an issue in `BaiGanio/baiganio-platform` (template "Change request").
 > Master plan: baiganio-platform `plans/accounts/README.md` (private).
-> Issues: BaiGanio/baiganio-platform#10, #11, #12, #13, #14, #15.
+> Issues: BaiGanio/baiganio-platform#10, #11, #12, #13, #14, #15, #16, #17.
 > This brief has all you need. You do not need the platform repo.
 
 ## Goal
@@ -11,6 +11,7 @@
 One realm, `baiganio`, holds every person of every BaiGanio app. People sign up, sign in,
 change security settings and delete their account in Keycloak. Three new clients:
 `bgapi-web` (BGAPI pages), `bgapi-events` (BGAPI reads delete events), `aperio-web` (Aperio login).
+One new login theme, `aperio`, for client `aperio-web` only.
 
 Read `AGENTS.md` first. This changes identity trust config, so "Ask first" applies:
 Lyuben approved the values below on 2026-12-08. Ask again to change any value.
@@ -40,10 +41,12 @@ Make each change in **both** `k8s/realm/baiganio-realm.json` and `dev/realm/baig
    - Use the realm's placeholder pattern for URIs, as the other clients do.
 5. **Client `bgapi-events`.** Confidential. `serviceAccountsEnabled: true`, `standardFlowEnabled: false`,
    `directAccessGrantsEnabled: false`. Its service account gets only `realm-management` → `view-events`.
-6. **Client `aperio-web`** and its client role **`aperio-user`**. Confidential. `standardFlowEnabled: true`,
-   `directAccessGrantsEnabled: false`, `serviceAccountsEnabled: false`.
-   - Redirect: `https://aperio.live/oauth2/callback`, dev realm `http://localhost:4180/oauth2/callback`. No web origins.
-   - Audience mapper `aperio-web` (oauth2-proxy checks `aud`). Client roles in the access token.
+6. **Client `aperio-web`** and its client role **`aperio-user`**. Confidential. `standardFlowEnabled: true`, PKCE `S256`,
+   `directAccessGrantsEnabled: false`, `serviceAccountsEnabled: false`. Aperio checks the login itself (no proxy).
+   - Redirect: `https://aperio.live/auth/callback`, dev realm `http://localhost:3000/auth/callback`. No web origins.
+   - Post-logout: `https://aperio.live/`, dev realm `http://localhost:3000/`.
+   - Audience mapper `aperio-web` (Aperio checks `aud`). Client roles in the access token.
+   - Login theme: client attribute `login_theme: aperio` (change 10).
    - No user gets `aperio-user` in the JSON. The owner gives this role by hand.
 7. **Secrets.** Real realm: none in the JSON. Dev realm: `bgapi-web-secret`, `bgapi-events-secret`, `aperio-web-secret`.
 8. **Live realm.** One migration script `scripts/migrate-accounts.sh` (`kcadm`), safe to run twice. Lyuben runs it.
@@ -51,6 +54,17 @@ Make each change in **both** `k8s/realm/baiganio-realm.json` and `dev/realm/baig
 9. **Docs.** `DEV_REALM.md` (clients, secrets), `K3SPI5.md` (migration), `ARCHITECTURE.md`
    (BGAPI reads events; Aperio trusts the realm), `README.md`. Update `trash/plans/gdpr-signup.md`:
    Q4 follows the platform terms decision; step 6 uses `bgapi-events`.
+10. **Login theme `aperio`** (BaiGanio/baiganio-platform#17). New folder `themes/aperio/login`.
+   - Design: aperio repo `design/keycloak-login/login.html` (https://github.com/BaiGanio/aperio/blob/master/design/keycloak-login/login.html).
+     Mascot: aperio `docs/assets/mascot/robot-aurora-512.png`.
+   - Fonts Electrolize and DM Sans, served from the theme, not from Google Fonts.
+   - Footer: "Secured by ${realm.displayName}" **and** the terms and privacy links (see Terms and privacy below).
+     The design does not have the links yet. They are required.
+   - Language picker from the realm locales. Below 1100 px: no robot, form centered. Respect reduced motion.
+   - Set it on `aperio-web` only, in both realm files and in the migration. Other clients keep their theme.
+   - On the Pi, Keycloak runs the stock image with no theme folder (only local Docker mounts `themes/baiganio`).
+     Pick how themes reach the Pi (own image or a volume) and write it in `K3SPI5.md`.
+     Set `login_theme` on the live realm only after the theme is there.
 
 ## Profile pages and security actions (BaiGanio/baiganio-platform#13)
 
@@ -77,10 +91,13 @@ One terms page and one privacy notice for the BaiGanio Account. The login footer
 4. `bgapi-events`: client credentials give a token that can read events (`GET /admin/realms/baiganio-dev/events`)
    and gets 403 on users (`GET /admin/realms/baiganio-dev/users`).
 5. `aperio-web`: a user with `aperio-user` gets it in `resource_access.aperio-web.roles` and `aud` holds `aperio-web`.
+   A code request without a PKCE challenge is refused. Logout goes back to `http://localhost:3000/`.
 6. `kc_action=UPDATE_PASSWORD` and `kc_action=delete_account` on `baiganio-web` work and send back `kc_action_status`.
    A delete makes a `DELETE_ACCOUNT` event.
 7. `bgapi-swagger`, `bgapi-api`, `cosmic-importer`, `dev-cli` still work.
 8. The migration, run twice on a fresh realm, gives the same result as the JSON.
+9. The `aperio-web` login page shows the `aperio` theme, with the terms and privacy links in the footer.
+   The `baiganio-web` and `bgapi-web` login pages do not change.
 
 ## Out of scope
 
