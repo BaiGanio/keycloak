@@ -17,6 +17,3 @@ Format: topic headers, dated lines under them.
 - 2026-12-09 Live realm: sign-up and `TERMS_AND_CONDITIONS` stay off until `https://baiganio.github.io/legal/terms` and
   `/legal/privacy` answer 200 (both 404 on 2026-12-09). Then turn them on in `k8s/realm/baiganio-realm.json` and
   `scripts/migrate-accounts.sh` together. SMTP (`smtpServer`) must be on the Pi first.
-- 2026-12-09 Change request to open: after `kc_action=delete_account`, Keycloak 26.7 shows its own "User deleted
-  successfully" page and sends no `kc_action_status` (brief "Works when" 6). Also: a full-scope client's token can carry
-  `aud: aperio-web`, so Aperio must also check `azp`.
