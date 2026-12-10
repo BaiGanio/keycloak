@@ -84,6 +84,22 @@ The script needs `jq` and is safe to run twice. It sets, on local Docker only:
   file exists (see below). Without it, they stay off, because a new user could
   never finish sign-up.
 
+### The `aperio` login theme (local)
+
+`docker-compose.yml` also mounts `themes/aperio/`. Only the client `aperio-web`
+uses it (client attribute `login_theme=aperio`, set in both realm files). Other
+clients keep their theme. Fonts and the robot picture are served from the theme.
+Open it with the `aperio-web` login in the dev realm:
+
+```text
+http://localhost:8080/realms/baiganio-dev/protocol/openid-connect/auth?client_id=aperio-web&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Fcallback&response_type=code&scope=openid&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256
+```
+
+A realm that was imported before this change does not have the attribute:
+run `./scripts/reset-dev-realm.sh` once. The Terms and Privacy links in the
+footer point to `https://baiganio.github.io/legal/`; they answer 404 until
+those pages exist.
+
 ### Email: SendGrid key in the local vault
 
 Keycloak reads the SMTP password from a file vault, not from the realm. The
@@ -119,7 +135,8 @@ Open the login page an app sees, and the sign-up page from its
 - <http://localhost:8080/realms/baiganio/account>
 
 A new account made on the sign-up page can open the Account Console at once.
-k3s and Azure do not have the theme or sign-up yet; see
+k3s and Azure do not have the BaiGanio theme or sign-up yet (the `aperio` theme is
+in both, see [`K3SPI5.md`](K3SPI5.md)); see
 [`trash/plans/gdpr-signup.md`](trash/plans/gdpr-signup.md).
 
 ### Examine the imported configuration

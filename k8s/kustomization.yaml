@@ -12,5 +12,21 @@ configMapGenerator:
     files:
       - realm/baiganio-realm.json
 
+  # Aperio login theme (brief change 10). Source of truth stays in themes/aperio/login.
+  # ConfigMap keys cannot hold "/", so keycloak.yaml maps each key back to its path.
+  # The files sit outside k8s/, so the publish workflow renders with
+  # --load-restrictor=LoadRestrictionsNone.
+  - name: theme-aperio-login
+    files:
+      - theme.properties=../themes/aperio/login/theme.properties
+      - template.ftl=../themes/aperio/login/template.ftl
+      - messages_en.properties=../themes/aperio/login/messages/messages_en.properties
+      - aperio.css=../themes/aperio/login/resources/css/aperio.css
+      - electrolize-latin.woff2=../themes/aperio/login/resources/fonts/electrolize-latin.woff2
+      - dm-sans-latin.woff2=../themes/aperio/login/resources/fonts/dm-sans-latin.woff2
+      - OFL-Electrolize.txt=../themes/aperio/login/resources/fonts/OFL-Electrolize.txt
+      - OFL-DMSans.txt=../themes/aperio/login/resources/fonts/OFL-DMSans.txt
+      - robot-aurora-512.png=../themes/aperio/login/resources/img/robot-aurora-512.png
+
 generatorOptions:
   disableNameSuffixHash: true

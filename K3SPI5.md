@@ -101,7 +101,8 @@ workflow in `.github/workflows/publish-k3s.yml` runs entirely on a disposable
 GitHub-hosted runner:
 
 1. it checks out the triggering revision;
-2. renders `k8s/` into one Kubernetes YAML bundle;
+2. renders `k8s/` (and the theme files it pulls from `themes/`) into one Kubernetes
+   YAML bundle;
 3. publishes the bundle to
    `ghcr.io/baiganio/keycloak-manifests:<commit-sha>`;
 4. moves the `production` OCI tag to that exact artifact.
@@ -540,8 +541,51 @@ unset events_token
 
 Expected: `events: 200` and `users: 403`.
 
-Not yet on the Pi: the `aperio` login theme for `aperio-web` (brief change 10).
-The Pi runs the stock Keycloak image with no theme folder.
+The `aperio` login theme for `aperio-web` (brief change 10) reaches the Pi as a
+volume: see [The `aperio` login theme on the Pi](#the-aperio-login-theme-on-the-pi).
+Let Flux apply the theme before you run the migration script.
+
+## The `aperio` login theme on the Pi
+
+Client `aperio-web` has its own login theme, `aperio` (brief change 10). The
+Pi runs the stock Keycloak image, so the theme reaches the Pod as a volume, not
+as a new image:
+
+- `kustomization.yaml` makes one ConfigMap, `theme-aperio-login`, from the
+  files in `themes/aperio/login/`. That folder stays the one source of truth.
+- A ConfigMap key cannot hold a `/`. So `k8s/keycloak.yaml` lists each key
+  with its path (`items:`), and mounts the volume at
+  `/opt/keycloak/themes/aperio/login`.
+- The theme files sit outside `k8s/`. Kustomize refuses that by default, so
+  the publish workflow renders with `--load-restrictor=LoadRestrictionsNone`.
+  A plain `kubectl kustomize k8s` now fails. Use the flag:
+
+```bash
+kubectl kustomize --load-restrictor=LoadRestrictionsNone k8s > /tmp/keycloak-render.yaml
+```
+
+- The workflow also starts on a change under `themes/**`.
+- The ConfigMap is about 490 KB (limit: 1 MiB). Flux uses server-side apply,
+  so the 256 KB `last-applied` limit of client-side `kubectl apply` does not
+  matter. Do not `kubectl apply` this bundle by hand.
+- Adding a theme file means two edits: the `files:` list in
+  `kustomization.yaml` and the `items:` list in `keycloak.yaml`. A key in one
+  list but not the other keeps the Pod from starting.
+- Keycloak caches themes. A changed theme file reaches the Pod with the new
+  Deployment spec; check the page after Flux reports `Ready`.
+
+Order on the Pi: let Flux apply the bundle first, then run
+`scripts/migrate-accounts.sh`. The script sets `login_theme=aperio` on
+`aperio-web` only. Check:
+
+```bash
+sudo kubectl --namespace keycloak exec deploy/keycloak -- ls /opt/keycloak/themes/aperio/login
+```
+
+Expected: `messages`, `resources`, `template.ftl`, `theme.properties`.
+
+Not yet validated on the Pi: the first deployment of this theme is pending. The
+BaiGanio themes (`themes/baiganio/`) are still not on the Pi.
 
 ## Add the SendGrid SMTP key to an existing Secret
 

@@ -1,0 +1,133 @@
+/* Aperio login theme. Loads after keycloak.v2's styles.css and PatternFly 5. Overrides only; no JavaScript.
+   Design: aperio repo design/keycloak-login/login.html. Fonts and the robot are served from this theme. */
+
+@font-face { font-family: "Electrolize"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("../fonts/electrolize-latin.woff2") format("woff2"); }
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 400 600; font-display: swap;
+  src: url("../fonts/dm-sans-latin.woff2") format("woff2"); }
+
+:root {
+  --ap-sky: #140d29; --ap-ground: #09061a; --ap-face: #5b5ff5; --ap-signal: #e23a6e;
+  --ap-cream: #f2e8dc; --ap-muted: #8f86b8; --ap-line: #2e2754; --ap-link: #b9b4ff;
+
+  --pf-v5-global--FontFamily--text: "DM Sans", system-ui, sans-serif;
+  --pf-v5-global--FontFamily--heading: "Electrolize", system-ui, sans-serif;
+  --pf-v5-global--link--Color: var(--ap-link);
+  --pf-v5-global--link--Color--hover: #d4d0ff;
+  --pf-v5-global--primary-color--100: var(--ap-face);
+  --pf-v5-global--active-color--100: var(--ap-face);
+}
+html.login-pf { color-scheme: dark; }
+
+/* Sky and floor. */
+.login-pf body {
+  background:
+    radial-gradient(70% 90% at 30% 100%, #2a1756 0%, transparent 65%),
+    radial-gradient(50% 60% at 95% 0%, #33122f 0%, transparent 70%),
+    var(--ap-sky);
+  background-attachment: fixed;
+  color: var(--ap-cream); font-family: var(--pf-v5-global--FontFamily--text);
+}
+
+/* Layout: the panel is centred; the robot stands on its left. */
+.pf-v5-c-login { position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 96px 16px 72px; }
+.pf-v5-c-login__container { display: flex !important; flex-direction: column; align-items: center; grid-template-columns: none; width: 100%; max-width: none; margin: 0; padding: 0; }
+
+/* Robot, wide screens only. */
+.pf-v5-c-login::before {
+  content: ""; position: fixed; z-index: 0; pointer-events: none;
+  left: calc(50% - 190px - clamp(48px, 9vw, 128px) - clamp(300px, 22vw, 400px));
+  bottom: 0; width: clamp(300px, 22vw, 400px); aspect-ratio: 1;
+  background: url("../img/robot-aurora-512.png") center bottom / contain no-repeat;
+}
+
+/* Brand mark, top left. The realm display name is not used here; the product name is. */
+#kc-header { position: fixed; top: 22px; left: 32px; margin: 0; padding: 0; z-index: 3; }
+#kc-header-wrapper {
+  font-family: "Electrolize", sans-serif; font-size: 19px; letter-spacing: .04em;
+  text-transform: none; text-align: left; line-height: 1.2; color: var(--ap-cream) !important;
+}
+div.kc-logo-text { background: none; width: auto; height: auto; margin: 0; }
+div.kc-logo-text span { display: inline; }
+
+/* The panel. */
+.pf-v5-c-login__main {
+  position: relative; z-index: 1; width: 380px; max-width: 100%; margin: 0;
+  background: linear-gradient(#1a1336, #130e28) !important;
+  border: 1px solid var(--ap-line); border-radius: 10px;
+  box-shadow: inset 0 1px 0 #ffffff14, 0 -20px 60px #00000055;
+  color: var(--ap-cream);
+}
+.pf-v5-c-login__main-header { border-top: 0; padding: 30px 32px 0; display: block; }
+.pf-v5-c-login__main-header::before {   /* the three grille lines */
+  content: ""; display: block; width: 52px; height: 8px; margin-bottom: 22px;
+  background: linear-gradient(var(--ap-signal) 0 2px, transparent 2px 5px, #e23a6e99 5px 7px, transparent 7px);
+  opacity: .9;
+}
+.pf-v5-c-login__main-body { padding: 0 32px; }
+.pf-v5-c-login__main-footer { padding: 0 32px 34px; }
+.pf-v5-c-login__main-footer:empty { display: none; }
+
+#kc-page-title { font-family: "Electrolize", sans-serif; font-weight: 400; font-size: 30px; line-height: 1.15; letter-spacing: .01em; color: var(--ap-cream); }
+
+/* Fields. */
+.pf-v5-c-form__label-text { color: #cbc3e8; font-weight: 500; }
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--BackgroundColor: #0d0920;
+  --pf-v5-c-form-control--before--BorderColor: var(--ap-line);
+  --pf-v5-c-form-control--after--BorderColor: transparent;
+  --pf-v5-c-form-control--hover--after--BorderColor: var(--ap-face);
+  --pf-v5-c-form-control--focus--after--BorderColor: var(--ap-face);
+  border-radius: 7px;
+}
+.pf-v5-c-form-control > input, .pf-v5-c-form-control > select { color: var(--ap-cream); }
+.pf-v5-c-form-control:focus-within { box-shadow: 0 0 0 3px #5b5ff533; }
+
+/* Buttons. */
+.pf-v5-c-button.pf-m-primary {
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--ap-face);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: #6c70ff;
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: #6c70ff;
+  --pf-v5-c-button--m-primary--active--BackgroundColor: #6c70ff;
+  --pf-v5-c-button--m-primary--Color: #fff;
+  --pf-v5-c-button--m-primary--hover--Color: #fff;
+  --pf-v5-c-button--m-primary--focus--Color: #fff;
+  --pf-v5-c-button--m-primary--active--Color: #fff;
+  font-weight: 600; border-radius: 7px; min-height: 48px;
+  box-shadow: inset 0 1px 0 #ffffff40, 0 8px 24px #5b5ff540;
+}
+:focus-visible { outline: 2px solid var(--ap-link); outline-offset: 2px; }
+#kc-registration, #kc-info-wrapper { color: var(--ap-muted); }
+#kc-registration a { white-space: nowrap; }
+a { text-underline-offset: 2px; }
+
+/* Language picker: small, top right. */
+.pf-v5-c-login__main-header-utilities { position: fixed; top: 18px; right: 32px; z-index: 3; }
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control { --pf-v5-c-form-control--BackgroundColor: transparent; --pf-v5-c-form-control--before--BorderColor: transparent; font-size: 14px; color: var(--ap-muted); }
+
+/* Footer: "Secured by <realm>" on the left, terms and privacy on the right. */
+#ap-footer {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 3;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 22px 32px; font-size: 13px; color: #8a82b4;
+}
+#ap-footer a { color: #a9a2d6; text-decoration: none; }
+#ap-footer a:hover, #ap-footer a:focus-visible { color: var(--ap-cream); text-decoration: underline; }
+.ap-footer-links { display: flex; gap: 16px; }
+
+/* Sign-up: only the two optional names share a row. */
+#kc-register-form { grid-template-columns: 1fr 1fr; column-gap: 12px; row-gap: 14px; }
+#kc-register-form > * { grid-column: 1 / -1; }
+#kc-register-form > .pf-v5-c-form__group:has(#firstName),
+#kc-register-form > .pf-v5-c-form__group:has(#lastName) { grid-column: auto; }
+[data-page-id="login-register"] .pf-v5-c-login { padding-top: 72px; }
+
+/* Below 1100px: no robot, form centred. */
+@media (max-width: 1100px) {
+  .pf-v5-c-login::before { display: none; }
+  .pf-v5-c-login__main { width: min(400px, calc(100vw - 32px)); }
+  #ap-footer { position: static; justify-content: center; gap: 16px; padding: 0 16px 24px; }
+}
+@media (max-width: 480px) { #kc-register-form { grid-template-columns: 1fr; } #kc-register-form > .pf-v5-c-form__group { grid-column: 1 / -1 !important; } }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

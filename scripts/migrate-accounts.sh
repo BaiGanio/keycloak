@@ -215,6 +215,7 @@ APERIO_ID="$(upsert_client aperio-web "${CONFIDENTIAL[@]}" \
   -s "redirectUris=[\"$APERIO_REDIRECT_URI\"]" \
   -s 'webOrigins=[]' \
   -s 'attributes."pkce.code.challenge.method"=S256' \
+  -s 'attributes.login_theme=aperio' \
   -s "attributes.\"post.logout.redirect.uris\"=$APERIO_POST_LOGOUT_URI")"
 upsert_mapper "$APERIO_ID" aperio-web "aperio-web audience" \
   -s protocol=openid-connect \

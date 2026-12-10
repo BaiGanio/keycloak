@@ -288,7 +288,8 @@ can modify resources throughout the `keycloak` resource group.
 3. Follow the **Validate, deploy, and verify** job.
 
 The workflow authenticates through OIDC, publishes the Azure wrapper image
-containing the committed realm to public GHCR, confirms that `F1-linux` is a
+containing the committed realm and the `aperio` login theme (`COPY themes/aperio`
+in `azure/Dockerfile`) to public GHCR, confirms that `F1-linux` is a
 free Linux plan in Sweden Central, compiles and validates Bicep, deploys the
 resources, and retries the `baiganio`-realm discovery endpoint.
 

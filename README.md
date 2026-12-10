@@ -51,6 +51,7 @@ short on purpose — pick your scenario above and open its guide.
 | `themes/baiganio/login/` | BaiGanio login theme (design H2) on top of Keycloak's `keycloak.v2`; local Docker only for now. The hero picture is not in git (no licence yet) |
 | `themes/baiganio/email/` | BaiGanio email theme: one frame for every mail, buttons and new subjects for the main mails; local Docker only for now |
 | `themes/baiganio/account/` | Light reskin of Keycloak's `keycloak.v3` Account Console; local Docker only for now |
+| `themes/aperio/login/` | Aperio login theme, for client `aperio-web` only. Local Docker mount, Azure image `COPY`, and a Pi volume (ConfigMap `theme-aperio-login`); first Pi deployment pending |
 | `dev/vault/` | Git-ignored local Keycloak vault: holds the SendGrid SMTP key file (see `DOCKER.md`) |
 | `scripts/dev-login-theme.sh` | Local Docker only: turns on the BaiGanio themes, self sign-up, SendGrid SMTP, and (with a key file) email checks |
 | `scripts/migrate-cosmic-origins.sh` | Adds `cosmic-importer` and `cosmic-import` to an existing realm (safe to run twice) |

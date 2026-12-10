@@ -57,6 +57,8 @@ services:
       - ./dev/realm/baiganio-dev-realm.json:/opt/keycloak/data/import/baiganio-dev-realm.json:ro
       # BaiGanio login theme (design H2). start-dev turns the theme cache off, so CSS edits show on reload.
       - ./themes/baiganio:/opt/keycloak/themes/baiganio:ro
+      # Aperio login theme, for client aperio-web only.
+      - ./themes/aperio:/opt/keycloak/themes/aperio:ro
       # Local vault (git-ignored). Holds the SendGrid key file; see DOCKER.md.
       - ./dev/vault:/opt/keycloak/vault:ro
     ports:

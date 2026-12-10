@@ -147,6 +147,10 @@ spec:
             - name: vault
               mountPath: /opt/keycloak/vault
               readOnly: true
+            # Theme "aperio" = /opt/keycloak/themes/aperio/login/... (only the login type exists).
+            - name: theme-aperio-login
+              mountPath: /opt/keycloak/themes/aperio/login
+              readOnly: true
           ports:
             - name: http
               containerPort: 8080
@@ -190,6 +194,28 @@ spec:
         - name: realm-import
           configMap:
             name: realm-import
+        - name: theme-aperio-login
+          configMap:
+            name: theme-aperio-login
+            items:
+              - key: theme.properties
+                path: theme.properties
+              - key: template.ftl
+                path: template.ftl
+              - key: messages_en.properties
+                path: messages/messages_en.properties
+              - key: aperio.css
+                path: resources/css/aperio.css
+              - key: electrolize-latin.woff2
+                path: resources/fonts/electrolize-latin.woff2
+              - key: dm-sans-latin.woff2
+                path: resources/fonts/dm-sans-latin.woff2
+              - key: OFL-Electrolize.txt
+                path: resources/fonts/OFL-Electrolize.txt
+              - key: OFL-DMSans.txt
+                path: resources/fonts/OFL-DMSans.txt
+              - key: robot-aurora-512.png
+                path: resources/img/robot-aurora-512.png
         # Only the SMTP key becomes a file. The other Secret keys stay env-only.
         # Secret key "smtp-password" must exist, or the Pod does not start.
         - name: vault

@@ -7,6 +7,7 @@ on:
     paths:
       - .github/workflows/publish-k3s.yml
       - k8s/**
+      - themes/**
   workflow_dispatch:
 
 permissions:
@@ -42,7 +43,7 @@ jobs:
       - name: Render Kubernetes manifests
         run: |
           mkdir --parents "$RUNNER_TEMP/deployment"
-          kubectl kustomize k8s \
+          kubectl kustomize --load-restrictor=LoadRestrictionsNone k8s \
             > "$RUNNER_TEMP/deployment/keycloak.yaml"
 
           printf '%s\n' \
