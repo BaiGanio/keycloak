@@ -29,19 +29,53 @@ html.login-pf { color-scheme: dark; }
   color: var(--ap-cream); font-family: var(--pf-v5-global--FontFamily--text);
 }
 
-/* Layout: the panel is centred; the robot stands on its left. */
-.pf-v5-c-login { position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 96px 16px 72px; }
-.pf-v5-c-login__container { display: flex !important; flex-direction: column; align-items: center; grid-template-columns: none; width: 100%; max-width: none; margin: 0; padding: 0; }
-
-/* Robot, wide screens only. */
-.pf-v5-c-login::before {
-  content: ""; position: fixed; z-index: 0; pointer-events: none;
-  left: calc(50% - 190px - clamp(48px, 9vw, 128px) - clamp(300px, 22vw, 400px));
-  bottom: 0; width: clamp(300px, 22vw, 400px); aspect-ratio: 1;
-  background: url("../img/robot-aurora-512.png") center bottom / contain no-repeat;
+/* Scene, as in the design: sky above, a floor band below. The panel and the robot stand on the floor line. */
+/* Floor: 25% of the window like the design, but it gives way on short windows so the page does not scroll. */
+:root { --ap-floor: clamp(96px, calc(100vh - 560px), 25vh); }
+.pf-v5-c-login { position: relative; overflow: clip; min-height: 100vh; display: flex; align-items: flex-end; justify-content: center; padding: 72px 32px var(--ap-floor); }
+.pf-v5-c-login::after {   /* floor */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--ap-floor); z-index: 0;
+  background: linear-gradient(var(--ap-ground), #06040f); pointer-events: none;
+}
+.pf-v5-c-login::before {  /* floor line */
+  content: ""; position: absolute; left: 0; right: 0; bottom: var(--ap-floor); height: 1px; z-index: 2; opacity: .55; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #5b5ff5 30%, #e23a6e 50%, transparent 85%);
+}
+.pf-v5-c-login__container {
+  position: relative; z-index: 1; display: flex !important; flex-direction: row; align-items: flex-end; justify-content: center;
+  grid-template-columns: none; gap: clamp(48px, 9vw, 128px); width: 100%; max-width: none; margin: 0; padding: 0;
 }
 
-/* Brand mark, top left. The realm display name is not used here; the product name is. */
+/* Robot. Its feet touch the floor line; the reflection runs down into the floor. */
+.ap-bot { position: relative; width: clamp(300px, 22vw, 400px); margin-bottom: -14px; flex: none; }
+.ap-bot::before { content: ""; position: absolute; left: -10%; right: -10%; bottom: -70px; height: 110px; z-index: 0;
+  background: radial-gradient(50% 50% at 50% 40%, #5b5ff52e, transparent 70%); }
+.ap-me { position: relative; z-index: 1; display: block; width: 100%; }
+.ap-mirror { position: absolute; left: 0; top: calc(100% - 2px); width: 100%; transform: scaleY(-1); opacity: .22; filter: blur(1.5px) saturate(1.2);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 45%); mask-image: linear-gradient(to top, #000 0%, transparent 45%); }
+.ap-recall { position: absolute; z-index: 2; right: calc(33% + 62px); top: calc(5% - 64px); width: 290px; text-align: right; }
+.ap-recall q { display: block; font-family: "Electrolize", sans-serif; font-size: 21px; line-height: 1.4; color: var(--ap-cream); quotes: "\201C" "\201D"; }
+.ap-recall cite { display: block; margin-top: 8px; font-style: normal; font-size: 13px; color: var(--ap-muted); }
+
+.ap-recall.ap-failed q { color: #ff9db8; }
+.ap-js .ap-recall cite { opacity: 0; transition: opacity .6s; }
+.ap-js .ap-recall cite.on { opacity: 1; }
+.ap-recall q.typing::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 3px; vertical-align: -2px; background: var(--ap-signal); animation: ap-blink 1s steps(1) infinite; }
+.ap-js .ap-recall q { min-height: 2.8em; }
+@keyframes ap-blink { 50% { opacity: 0; } }
+
+.ap-eye { position: absolute; z-index: 2; width: 30%; aspect-ratio: 1; top: 23%; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; opacity: 0;
+  background: radial-gradient(circle, #ffd1e4 0%, #ff5c9a 18%, #e23a6e55 38%, transparent 66%); transition: opacity .4s, transform .4s; }
+.ap-eye.l { left: 16%; } .ap-eye.r { left: 55%; }
+body.attend .ap-eye { opacity: .75; }
+
+.ap-signal { position: absolute; z-index: 2; left: calc(67% - 50px); top: calc(5% - 23px); width: 46px; height: 46px; overflow: visible; transform: scaleX(-1); }
+.ap-signal path { fill: none; stroke: var(--ap-signal); stroke-width: 2; stroke-linecap: round; opacity: 0; }
+.live .ap-signal path { animation: ap-wave 1.4s ease-out infinite; }
+.live .ap-signal path:nth-child(2) { animation-delay: .2s; } .live .ap-signal path:nth-child(3) { animation-delay: .4s; }
+@keyframes ap-wave { 0% { opacity: 0; } 30% { opacity: .9; } 100% { opacity: 0; } }
+
+/* Brand mark, top left. */
 #kc-header { position: fixed; top: 22px; left: 32px; margin: 0; padding: 0; z-index: 3; }
 #kc-header-wrapper {
   font-family: "Electrolize", sans-serif; font-size: 19px; letter-spacing: .04em;
@@ -50,25 +84,30 @@ html.login-pf { color-scheme: dark; }
 div.kc-logo-text { background: none; width: auto; height: auto; margin: 0; }
 div.kc-logo-text span { display: inline; }
 
-/* The panel. */
+/* The panel: stands on the floor line, open at the bottom, fading into the floor. */
 .pf-v5-c-login__main {
-  position: relative; z-index: 1; width: 380px; max-width: 100%; margin: 0;
+  position: relative; z-index: 1; width: 380px; max-width: 100%; margin: 0 !important; flex: none;
   background: linear-gradient(#1a1336, #130e28) !important;
-  border: 1px solid var(--ap-line); border-radius: 10px;
+  border: 1px solid var(--ap-line); border-bottom: 0; border-radius: 10px 10px 0 0;
   box-shadow: inset 0 1px 0 #ffffff14, 0 -20px 60px #00000055;
   color: var(--ap-cream);
+}
+.pf-v5-c-login__main::after {
+  content: ""; position: absolute; left: -1px; right: -1px; top: 100%; height: 90px; pointer-events: none;
+  background: linear-gradient(#1a133640, transparent); border-left: 1px solid #2e275433; border-right: 1px solid #2e275433;
 }
 .pf-v5-c-login__main-header { border-top: 0; padding: 30px 32px 0; display: block; }
 .pf-v5-c-login__main-header::before {   /* the three grille lines */
   content: ""; display: block; width: 52px; height: 8px; margin-bottom: 22px;
-  background: linear-gradient(var(--ap-signal) 0 2px, transparent 2px 5px, #e23a6e99 5px 7px, transparent 7px);
-  opacity: .9;
+  background: linear-gradient(var(--ap-signal) 0 2px, transparent 2px 3px, #e23a6e99 3px 5px, transparent 5px 6px, #e23a6e59 6px 8px);
 }
 .pf-v5-c-login__main-body { padding: 0 32px; }
 .pf-v5-c-login__main-footer { padding: 0 32px 34px; }
 .pf-v5-c-login__main-footer:empty { display: none; }
 
-#kc-page-title { font-family: "Electrolize", sans-serif; font-weight: 400; font-size: 30px; line-height: 1.15; letter-spacing: .01em; color: var(--ap-cream); }
+#kc-page-title { font-family: "Electrolize", sans-serif; font-weight: 400; font-size: 30px; line-height: 1.15; letter-spacing: .01em; color: var(--ap-cream); margin: 0; }
+.ap-sub { margin: 8px 0 0; font-size: 15px; line-height: 1.5; color: var(--ap-muted); }
+.pf-v5-c-login__main-body { padding-top: 26px; }
 
 /* Fields. */
 .pf-v5-c-form__label-text { color: #cbc3e8; font-weight: 500; }
@@ -78,9 +117,16 @@ div.kc-logo-text span { display: inline; }
   --pf-v5-c-form-control--after--BorderColor: transparent;
   --pf-v5-c-form-control--hover--after--BorderColor: var(--ap-face);
   --pf-v5-c-form-control--focus--after--BorderColor: var(--ap-face);
-  border-radius: 7px;
+  border-radius: 7px; min-height: 46px;
 }
-.pf-v5-c-form-control > input, .pf-v5-c-form-control > select { color: var(--ap-cream); }
+.pf-v5-c-form-control::before { border: 1px solid var(--ap-line); border-radius: 7px; }
+.pf-v5-c-form-control::after { display: none; }
+.pf-v5-c-form-control:focus-within::before { border-color: var(--ap-face); }
+.pf-v5-c-form-control > input, .pf-v5-c-form-control > select { color: var(--ap-cream); font-size: 15px; padding-inline: 14px; }
+.pf-v5-c-input-group__item .pf-v5-c-button.pf-m-control { background: #0d0920; border: 1px solid var(--ap-line); border-left: 0; border-radius: 0 7px 7px 0; color: var(--ap-muted); }
+.pf-v5-c-form__group { margin-top: 0; }
+.pf-v5-c-check { margin-top: 4px; color: var(--ap-muted); font-size: 14px; }
+.pf-v5-c-check__label { color: var(--ap-muted); font-weight: 400; }
 .pf-v5-c-form-control:focus-within { box-shadow: 0 0 0 3px #5b5ff533; }
 
 /* Buttons. */
@@ -97,8 +143,11 @@ div.kc-logo-text span { display: inline; }
   box-shadow: inset 0 1px 0 #ffffff40, 0 8px 24px #5b5ff540;
 }
 :focus-visible { outline: 2px solid var(--ap-link); outline-offset: 2px; }
-#kc-registration, #kc-info-wrapper { color: var(--ap-muted); }
-#kc-registration a { white-space: nowrap; }
+#kc-info-wrapper { color: var(--ap-muted); }
+/* Aperio has no sign-up link: people register elsewhere. Hides the "New here? Sign up" block and its divider. */
+#kc-registration, #kc-registration-container { display: none !important; }
+#kc-info:has(#kc-registration-container) { display: none !important; }
+.pf-v5-c-login__main-footer:has(#kc-registration-container) { display: none; }
 a { text-underline-offset: 2px; }
 
 /* Language picker: small, top right. */
@@ -122,11 +171,14 @@ a { text-underline-offset: 2px; }
 #kc-register-form > .pf-v5-c-form__group:has(#lastName) { grid-column: auto; }
 [data-page-id="login-register"] .pf-v5-c-login { padding-top: 72px; }
 
-/* Below 1100px: no robot, form centred. */
+/* Below 1100px: no robot, form centred, panel closed and floating. */
 @media (max-width: 1100px) {
-  .pf-v5-c-login::before { display: none; }
-  .pf-v5-c-login__main { width: min(400px, calc(100vw - 32px)); }
-  #ap-footer { position: static; justify-content: center; gap: 16px; padding: 0 16px 24px; }
+  .ap-bot, .pf-v5-c-login::before, .pf-v5-c-login::after { display: none; }
+  .pf-v5-c-login { align-items: center; padding: 76px 16px 64px; }
+  .pf-v5-c-login__container { flex-direction: column; align-items: center; gap: 0; }
+  .pf-v5-c-login__main { align-self: center; margin-inline: auto !important; width: min(400px, calc(100vw - 32px)); border-bottom: 1px solid var(--ap-line); border-radius: 12px; }
+  .pf-v5-c-login__main::after { display: none; }
+  #ap-footer { position: static; justify-content: center; flex-wrap: wrap; gap: 8px 16px; padding: 20px 16px 24px; }
 }
 @media (max-width: 480px) { #kc-register-form { grid-template-columns: 1fr; } #kc-register-form > .pf-v5-c-form__group { grid-column: 1 / -1 !important; } }
 

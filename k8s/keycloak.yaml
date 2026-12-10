@@ -206,6 +206,8 @@ spec:
                 path: messages/messages_en.properties
               - key: aperio.css
                 path: resources/css/aperio.css
+              - key: aperio.js
+                path: resources/js/aperio.js
               - key: electrolize-latin.woff2
                 path: resources/fonts/electrolize-latin.woff2
               - key: dm-sans-latin.woff2

@@ -1,6 +1,6 @@
 <#-- Aperio login template.
-     Copy of keycloak.v2/login/template.ftl from Keycloak 26.7.0 with one addition, marked "Aperio:" (the page footer).
-     On a Keycloak upgrade, copy the new upstream file again and re-apply the addition. -->
+     Copy of keycloak.v2/login/template.ftl from Keycloak 26.7.0 with Aperio additions, each marked "Aperio:" (brand text, robot, subtitle, footer).
+     On a Keycloak upgrade, copy the new upstream file again and re-apply the additions. -->
 <#import "field.ftl" as field>
 <#import "footer.ftl" as loginFooter>
 <#import "theme-resources.ftl" as themeResourceTags>
@@ -155,12 +155,22 @@
 <div class="${properties.kcLogin!}">
   <div class="${properties.kcLoginContainer!}">
     <header id="kc-header" class="pf-v5-c-login__header">
-      <div id="kc-header-wrapper"
-              class="pf-v5-c-brand">${kcSanitize(msg("loginTitleHtml",(realm.displayNameHtml!'')))?no_esc}</div>
+      <div id="kc-header-wrapper" class="pf-v5-c-brand">${msg("apBrand")}</div>
     </header>
+    <#-- Aperio: the robot and its quote, left of the panel. Pure decoration, hidden from screen readers. -->
+    <div class="ap-bot" aria-hidden="true">
+      <svg class="ap-signal" viewBox="0 0 46 46"><path d="M8 14a10 10 0 0 1 0 14"/><path d="M16 8a18 18 0 0 1 0 26"/><path d="M24 2a26 26 0 0 1 0 38"/></svg>
+      <#-- Aperio: after a failed sign-in the bubble says so instead of quoting Plato. Texts: apErrorQuote, apErrorBy. -->
+      <#assign apFailed = messagesPerField?? && messagesPerField.existsError('username','password')>
+      <div class="ap-recall<#if apFailed> ap-failed</#if>"><q><#if apFailed>${msg("apErrorQuote")}<#else>${msg("apQuote")}</#if></q><cite><#if apFailed>${msg("apErrorBy")}<#else>${msg("apQuoteBy")}</#if></cite></div>
+      <img class="ap-me" src="${url.resourcesPath}/img/robot-aurora-512.png" alt="">
+      <i class="ap-eye l"></i><i class="ap-eye r"></i>
+      <img class="ap-mirror" src="${url.resourcesPath}/img/robot-aurora-512.png" alt="">
+    </div>
     <main class="${properties.kcLoginMain!}">
       <div class="${properties.kcLoginMainHeader!}">
         <h1 class="${properties.kcLoginMainTitle!}" id="kc-page-title"><#nested "header"></h1>
+        <#if pageId?? && pageId == "login"><p class="ap-sub">${msg("apSub")}</p></#if>
         <#if realm.internationalizationEnabled  && locale.supported?size gt 1>
         <div class="${properties.kcLoginMainHeaderUtilities!}">
           <div class="${properties.kcInputClass!}">
