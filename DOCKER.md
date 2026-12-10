@@ -95,6 +95,22 @@ Open it with the `aperio-web` login in the dev realm:
 http://localhost:8080/realms/baiganio-dev/protocol/openid-connect/auth?client_id=aperio-web&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Fcallback&response_type=code&scope=openid&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256
 ```
 
+What to check on the `aperio` theme (hard reload each page, Cmd+Shift+R):
+
+1. **Login page:** the URL above. Robot, typing quote, panel on the floor line,
+   no scroll in a normal window. Click in the email field: the robot's eyes glow.
+2. **Failed sign-in:** type any wrong email and password. The bubble changes
+   from the Plato quote to the `apErrorQuote` text (see
+   `themes/aperio/login/messages/messages_en.properties`).
+3. **No sign-up:** the "Sign up" link is hidden. The registration page itself
+   shows "No sign-up here" and no form. Open it with the same URL, with
+   `/auth?` changed to `/registrations?`.
+4. **Other clients:** the `baiganio-web` login and its sign-up page look as before.
+
+The gate is theme-only: sign-up is a realm setting, so a person can still
+register through another client while the realm allows it. The `aperio-user`
+role is what keeps them out of Aperio.
+
 A realm that was imported before this change does not have the attribute:
 run `./scripts/reset-dev-realm.sh` once. The Terms and Privacy links in the
 footer point to `https://baiganio.github.io/legal/`; they answer 404 until

@@ -574,6 +574,14 @@ kubectl kustomize --load-restrictor=LoadRestrictionsNone k8s > /tmp/keycloak-ren
 - Keycloak caches themes. A changed theme file reaches the Pod with the new
   Deployment spec; check the page after Flux reports `Ready`.
 
+The theme also changes two behaviours for `aperio-web` only: after a wrong
+password the robot's bubble shows an error text instead of the Plato quote, and
+the registration page is replaced by "No sign-up here" (no form). The second
+is theme-only: sign-up is a realm setting. The live realm has
+`registrationAllowed: false` today, so nobody can register anywhere. Once
+sign-up is on for other apps, a new account still cannot use Aperio: it has no
+`aperio-user` role. Aperio must check that role itself.
+
 Order on the Pi: let Flux apply the bundle first, then run
 `scripts/migrate-accounts.sh`. The script sets `login_theme=aperio` on
 `aperio-web` only. Check:

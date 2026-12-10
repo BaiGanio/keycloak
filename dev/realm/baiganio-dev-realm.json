@@ -4,6 +4,7 @@
   "displayName": "BaiGanio DEV (local only)",
   "registrationAllowed": true,
   "registrationEmailAsUsername": true,
+  "resetPasswordAllowed": true,
   "verifyEmail": true,
   "rememberMe": true,
   "bruteForceProtected": true,
