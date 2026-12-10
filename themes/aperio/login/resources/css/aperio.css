@@ -164,6 +164,10 @@ a { text-underline-offset: 2px; }
 #ap-footer a:hover, #ap-footer a:focus-visible { color: var(--ap-cream); text-decoration: underline; }
 .ap-footer-links { display: flex; gap: 16px; }
 
+/* The "no sign-up" page: same panel, one short text and one button. */
+.ap-gate-text { margin: 0 0 24px; font-size: 15px; line-height: 1.5; color: var(--ap-muted); }
+#ap-gate-back { margin-bottom: 34px; text-decoration: none; }
+
 /* Sign-up: only the two optional names share a row. */
 #kc-register-form { grid-template-columns: 1fr 1fr; column-gap: 12px; row-gap: 14px; }
 #kc-register-form > * { grid-column: 1 / -1; }

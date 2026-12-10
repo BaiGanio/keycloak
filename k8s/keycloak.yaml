@@ -202,6 +202,8 @@ spec:
                 path: theme.properties
               - key: template.ftl
                 path: template.ftl
+              - key: register.ftl
+                path: register.ftl
               - key: messages_en.properties
                 path: messages/messages_en.properties
               - key: aperio.css
