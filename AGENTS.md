@@ -185,6 +185,9 @@ Types: `feature:`, `fix:`, `refactor:`, `chore:`.
 [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): description`.
 Types: `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`.
 
+**Agents never run `git commit` or `git push`.** Give the developer the exact message in a
+code block. The developer reviews it and commits.
+
 ### Changelog & versioning
 No `CHANGELOG.md` exists yet in this repo — not tracked for now. If one is added
 later, follow [Keep a Changelog](https://keepachangelog.com/) conventions.
