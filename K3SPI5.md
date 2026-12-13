@@ -622,6 +622,16 @@ realm. The live realm already exists, so step 8 of
 Keycloak has loaded the `baiganio` theme; otherwise it prints a warning and
 changes nothing.
 
+Step 8 also sets the three themes on realm `master`, so the admin console
+login (`/realms/master/...`) uses `baiganio` too. `master` is not in any
+realm file: Keycloak makes it on first boot with the stock theme. A rebuilt Pi
+shows the stock admin login until the script runs again. The `master` login
+page says "Username or email", not "Email", because `master` does not use the
+email as the username.
+
+To set them by hand: admin console → realm (`baiganio` or `master`) →
+**Realm settings** → **Themes** → Login, Account, Email = `baiganio` → **Save**.
+
 Order on the Pi: let Flux apply the bundle first, then run
 `scripts/migrate-accounts.sh`. Check:
 

@@ -12,8 +12,9 @@
 #   5. clients bgapi-web, bgapi-events, aperio-web, with their mappers
 #   6. client role aperio-web -> aperio-user (nobody gets it here)
 #   7. service account of bgapi-events gets only realm-management -> view-events
-#   8. realm themes: loginTheme, emailTheme, accountTheme = baiganio
-#      (only when Keycloak already has the baiganio theme; aperio-web keeps aperio)
+#   8. realm themes: loginTheme, emailTheme, accountTheme = baiganio, on this
+#      realm and on master (the admin console login). Only when Keycloak already
+#      has the baiganio theme; aperio-web keeps aperio.
 #
 # It does NOT turn on sign-up (registrationAllowed) or TERMS_AND_CONDITIONS.
 # Those wait for the legal pages (https://baiganio.github.io/legal/terms and
@@ -289,14 +290,17 @@ done
 if [ -n "$MISSING" ]; then
   echo "WARNING: Keycloak has no baiganio theme for:$MISSING. Realm themes not changed." >&2
 else
-  THEMES="$(kcadm get "realms/$REALM" --fields loginTheme,emailTheme,accountTheme |
-    jq -r '"\(.loginTheme // "")/\(.emailTheme // "")/\(.accountTheme // "")"')"
-  if [ "$THEMES" = "baiganio/baiganio/baiganio" ]; then
-    echo "Realm themes are baiganio. No change."
-  else
-    kcadm update "realms/$REALM" -s loginTheme=baiganio -s emailTheme=baiganio -s accountTheme=baiganio
-    echo "Realm themes set to baiganio (was: $THEMES)."
-  fi
+  # master is not in a realm file, so only this step records its themes.
+  for THEME_REALM in "$REALM" master; do
+    THEMES="$(kcadm get "realms/$THEME_REALM" --fields loginTheme,emailTheme,accountTheme |
+      jq -r '"\(.loginTheme // "")/\(.emailTheme // "")/\(.accountTheme // "")"')"
+    if [ "$THEMES" = "baiganio/baiganio/baiganio" ]; then
+      echo "Realm $THEME_REALM themes are baiganio. No change."
+    else
+      kcadm update "realms/$THEME_REALM" -s loginTheme=baiganio -s emailTheme=baiganio -s accountTheme=baiganio
+      echo "Realm $THEME_REALM themes set to baiganio (was: $THEMES)."
+    fi
+  done
 fi
 
 # --- Report: what this script does not change --------------------------------
