@@ -12,6 +12,8 @@
 #   5. clients bgapi-web, bgapi-events, aperio-web, with their mappers
 #   6. client role aperio-web -> aperio-user (nobody gets it here)
 #   7. service account of bgapi-events gets only realm-management -> view-events
+#   8. realm themes: loginTheme, emailTheme, accountTheme = baiganio
+#      (only when Keycloak already has the baiganio theme; aperio-web keeps aperio)
 #
 # It does NOT turn on sign-up (registrationAllowed) or TERMS_AND_CONDITIONS.
 # Those wait for the legal pages (https://baiganio.github.io/legal/terms and
@@ -272,6 +274,29 @@ SA_ROLES="$(kcadm get "users/$SA_ID/role-mappings" -r "$REALM" |
 echo "Service account roles: $SA_ROLES"
 if [ "$SA_ROLES" != "realm-management/view-events" ]; then
   echo "WARNING: expected only realm-management/view-events. Remove the others by hand." >&2
+fi
+
+# --- 8. Realm themes: baiganio ----------------------------------------------
+# Set them only when Keycloak has loaded the theme (Flux applied the volumes,
+# or the Azure image has it). Otherwise the pages fall back or break.
+SERVERINFO="$(kcadm get serverinfo)"
+MISSING=""
+for TYPE in login email account; do
+  if ! printf '%s' "$SERVERINFO" | jq -e --arg t "$TYPE" '.themes[$t][]? | select(.name == "baiganio")' >/dev/null; then
+    MISSING="$MISSING $TYPE"
+  fi
+done
+if [ -n "$MISSING" ]; then
+  echo "WARNING: Keycloak has no baiganio theme for:$MISSING. Realm themes not changed." >&2
+else
+  THEMES="$(kcadm get "realms/$REALM" --fields loginTheme,emailTheme,accountTheme |
+    jq -r '"\(.loginTheme // "")/\(.emailTheme // "")/\(.accountTheme // "")"')"
+  if [ "$THEMES" = "baiganio/baiganio/baiganio" ]; then
+    echo "Realm themes are baiganio. No change."
+  else
+    kcadm update "realms/$REALM" -s loginTheme=baiganio -s emailTheme=baiganio -s accountTheme=baiganio
+    echo "Realm themes set to baiganio (was: $THEMES)."
+  fi
 fi
 
 # --- Report: what this script does not change --------------------------------

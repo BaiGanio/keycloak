@@ -3,8 +3,8 @@
 #
 # Why a script and not the realm file: realm import runs only when a realm is
 # first made, and k8s/realm/baiganio-realm.json is shared with k3s and Azure.
-# The theme cannot go there yet: its picture has no licence (issue #16), and
-# sign-up with email checks needs a real mail server (a credential, ask first).
+# The realm files now set the baiganio themes. This script still sets them for
+# realms made before that, and turns on sign-up for local Docker only.
 #
 # What it sets:
 #   master, baiganio, baiganio-dev  loginTheme, emailTheme, accountTheme = baiganio

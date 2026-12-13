@@ -28,7 +28,7 @@ html.login-pf { color-scheme: dark; }
 /* Picture. Wide screens: the sharp picture keeps the guardian's crown and the traveller in view
    (at most 118% of the window height, so only a thin band is cut top and bottom); a blurred copy fills
    any space at the sides, and the sharp picture fades into it. Tall screens: the picture covers.
-   hero.jpg is not in git (no licence yet); without it the slate colour shows. */
+   without hero.jpg the slate colour shows. */
 .login-pf body { background: #2b333f; font-family: var(--pf-v5-global--FontFamily--text); color: var(--bg-ink); }
 html.login-pf::before, .login-pf body::before, .login-pf body::after {
   content: ""; position: fixed; pointer-events: none; z-index: 0;

@@ -30,5 +30,34 @@ configMapGenerator:
       - OFL-DMSans.txt=../themes/aperio/login/resources/fonts/OFL-DMSans.txt
       - robot-aurora-512.png=../themes/aperio/login/resources/img/robot-aurora-512.png
 
+  # BaiGanio themes: realm default for login, email and account.
+  # Source of truth stays in themes/baiganio/. One ConfigMap per theme type.
+  - name: theme-baiganio-login
+    files:
+      - theme.properties=../themes/baiganio/login/theme.properties
+      - template.ftl=../themes/baiganio/login/template.ftl
+      - messages_en.properties=../themes/baiganio/login/messages/messages_en.properties
+      - baiganio.css=../themes/baiganio/login/resources/css/baiganio.css
+      - albert-sans-latin.woff2=../themes/baiganio/login/resources/fonts/albert-sans-latin.woff2
+      - marcellus-latin.woff2=../themes/baiganio/login/resources/fonts/marcellus-latin.woff2
+      - OFL-AlbertSans.txt=../themes/baiganio/login/resources/fonts/OFL-AlbertSans.txt
+      - OFL-Marcellus.txt=../themes/baiganio/login/resources/fonts/OFL-Marcellus.txt
+      - hero.jpg=../themes/baiganio/login/resources/img/hero.jpg
+  - name: theme-baiganio-email
+    files:
+      - theme.properties=../themes/baiganio/email/theme.properties
+      - messages_en.properties=../themes/baiganio/email/messages/messages_en.properties
+      - template.ftl=../themes/baiganio/email/html/template.ftl
+      - email-test.ftl=../themes/baiganio/email/html/email-test.ftl
+      - email-update-confirmation.ftl=../themes/baiganio/email/html/email-update-confirmation.ftl
+      - email-verification.ftl=../themes/baiganio/email/html/email-verification.ftl
+      - executeActions.ftl=../themes/baiganio/email/html/executeActions.ftl
+      - password-reset.ftl=../themes/baiganio/email/html/password-reset.ftl
+  - name: theme-baiganio-account
+    files:
+      - theme.properties=../themes/baiganio/account/theme.properties
+      - baiganio-account.css=../themes/baiganio/account/resources/css/baiganio-account.css
+      - baiganio-wordmark.svg=../themes/baiganio/account/resources/img/baiganio-wordmark.svg
+
 generatorOptions:
   disableNameSuffixHash: true

@@ -151,6 +151,16 @@ spec:
             - name: theme-aperio-login
               mountPath: /opt/keycloak/themes/aperio/login
               readOnly: true
+            # Theme "baiganio" = realm default for login, email and account.
+            - name: theme-baiganio-login
+              mountPath: /opt/keycloak/themes/baiganio/login
+              readOnly: true
+            - name: theme-baiganio-email
+              mountPath: /opt/keycloak/themes/baiganio/email
+              readOnly: true
+            - name: theme-baiganio-account
+              mountPath: /opt/keycloak/themes/baiganio/account
+              readOnly: true
           ports:
             - name: http
               containerPort: 8080
@@ -220,6 +230,58 @@ spec:
                 path: resources/fonts/OFL-DMSans.txt
               - key: robot-aurora-512.png
                 path: resources/img/robot-aurora-512.png
+        - name: theme-baiganio-login
+          configMap:
+            name: theme-baiganio-login
+            items:
+              - key: theme.properties
+                path: theme.properties
+              - key: template.ftl
+                path: template.ftl
+              - key: messages_en.properties
+                path: messages/messages_en.properties
+              - key: baiganio.css
+                path: resources/css/baiganio.css
+              - key: albert-sans-latin.woff2
+                path: resources/fonts/albert-sans-latin.woff2
+              - key: marcellus-latin.woff2
+                path: resources/fonts/marcellus-latin.woff2
+              - key: OFL-AlbertSans.txt
+                path: resources/fonts/OFL-AlbertSans.txt
+              - key: OFL-Marcellus.txt
+                path: resources/fonts/OFL-Marcellus.txt
+              - key: hero.jpg
+                path: resources/img/hero.jpg
+        - name: theme-baiganio-email
+          configMap:
+            name: theme-baiganio-email
+            items:
+              - key: theme.properties
+                path: theme.properties
+              - key: messages_en.properties
+                path: messages/messages_en.properties
+              - key: template.ftl
+                path: html/template.ftl
+              - key: email-test.ftl
+                path: html/email-test.ftl
+              - key: email-update-confirmation.ftl
+                path: html/email-update-confirmation.ftl
+              - key: email-verification.ftl
+                path: html/email-verification.ftl
+              - key: executeActions.ftl
+                path: html/executeActions.ftl
+              - key: password-reset.ftl
+                path: html/password-reset.ftl
+        - name: theme-baiganio-account
+          configMap:
+            name: theme-baiganio-account
+            items:
+              - key: theme.properties
+                path: theme.properties
+              - key: baiganio-account.css
+                path: resources/css/baiganio-account.css
+              - key: baiganio-wordmark.svg
+                path: resources/img/baiganio-wordmark.svg
         # Only the SMTP key becomes a file. The other Secret keys stay env-only.
         # Secret key "smtp-password" must exist, or the Pod does not start.
         - name: vault
