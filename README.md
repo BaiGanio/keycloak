@@ -48,12 +48,12 @@ short on purpose — pick your scenario above and open its guide.
 | `k8s/realm/baiganio-realm.json` | Canonical realm, clients, roles, and import placeholders |
 | `dev/realm/baiganio-dev-realm.json` | Local-only `baiganio-dev` realm with public test users and clients; never deployed |
 | `scripts/reset-dev-realm.sh` | Deletes and reloads only the local `baiganio-dev` realm |
-| `themes/baiganio/login/` | BaiGanio login theme (design H2) on top of Keycloak's `keycloak.v2`; local Docker only for now. The hero picture is not in git (no licence yet) |
-| `themes/baiganio/email/` | BaiGanio email theme: one frame for every mail, buttons and new subjects for the main mails; local Docker only for now |
-| `themes/baiganio/account/` | Light reskin of Keycloak's `keycloak.v3` Account Console; local Docker only for now |
+| `themes/baiganio/login/` | BaiGanio login theme (design H2) on top of Keycloak's `keycloak.v2`; realm default. Local Docker mount, Azure image `COPY`, and a Pi volume (ConfigMap `theme-baiganio-login`); first Pi deployment pending |
+| `themes/baiganio/email/` | BaiGanio email theme: one frame for every mail, buttons and new subjects for the main mails; realm default. Pi volume: ConfigMap `theme-baiganio-email` |
+| `themes/baiganio/account/` | Light reskin of Keycloak's `keycloak.v3` Account Console; realm default. Pi volume: ConfigMap `theme-baiganio-account` |
 | `themes/aperio/login/` | Aperio login theme, for client `aperio-web` only. Local Docker mount, Azure image `COPY`, and a Pi volume (ConfigMap `theme-aperio-login`); first Pi deployment pending |
 | `dev/vault/` | Git-ignored local Keycloak vault: holds the SendGrid SMTP key file (see `DOCKER.md`) |
-| `scripts/dev-login-theme.sh` | Local Docker only: turns on the BaiGanio themes, self sign-up, SendGrid SMTP, and (with a key file) email checks |
+| `scripts/dev-login-theme.sh` | Local Docker only: turns on the BaiGanio themes on realms made before the realm files set them, self sign-up, SendGrid SMTP, and (with a key file) email checks |
 | `scripts/migrate-cosmic-origins.sh` | Adds `cosmic-importer` and `cosmic-import` to an existing realm (safe to run twice) |
 | `scripts/migrate-accounts.sh` | Brings an existing realm up to the accounts brief: email as username, delete account, `bgapi-web`, `bgapi-events`, `aperio-web` (safe to run twice; leaves sign-up off) |
 | `DEV_REALM.md` | Team note: how apps use the dev realm's test users and clients |

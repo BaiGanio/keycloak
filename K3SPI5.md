@@ -541,9 +541,11 @@ unset events_token
 
 Expected: `events: 200` and `users: 403`.
 
-The `aperio` login theme for `aperio-web` (brief change 10) reaches the Pi as a
-volume: see [The `aperio` login theme on the Pi](#the-aperio-login-theme-on-the-pi).
-Let Flux apply the theme before you run the migration script.
+The `aperio` login theme for `aperio-web` (brief change 10) and the `baiganio`
+themes reach the Pi as volumes: see
+[The `aperio` login theme on the Pi](#the-aperio-login-theme-on-the-pi) and
+[The `baiganio` themes on the Pi](#the-baiganio-themes-on-the-pi).
+Let Flux apply the themes before you run the migration script.
 
 ## The `aperio` login theme on the Pi
 
@@ -592,8 +594,44 @@ sudo kubectl --namespace keycloak exec deploy/keycloak -- ls /opt/keycloak/theme
 
 Expected: `messages`, `resources`, `template.ftl`, `theme.properties`.
 
-Not yet validated on the Pi: the first deployment of this theme is pending. The
-BaiGanio themes (`themes/baiganio/`) are still not on the Pi.
+Not yet validated on the Pi: the first deployment of this theme is pending.
+
+## The `baiganio` themes on the Pi
+
+The `baiganio` themes are the realm default. Every client without its own
+theme uses them. Today that is `baiganio-web`, `cosmic-origins-web`,
+`bgapi-web`, and `bgapi-swagger`. `aperio-web` keeps `aperio`. Clients with
+no browser login (`bgapi-api`, `bgapi-events`, `cosmic-importer`) show no page.
+
+They reach the Pod the same way as `aperio`, one ConfigMap per theme type:
+
+| ConfigMap | Mounted at | Size |
+|---|---|---|
+| `theme-baiganio-login` | `/opt/keycloak/themes/baiganio/login` | about 196 KB |
+| `theme-baiganio-email` | `/opt/keycloak/themes/baiganio/email` | about 11 KB |
+| `theme-baiganio-account` | `/opt/keycloak/themes/baiganio/account` | about 23 KB |
+
+The same rules as for `aperio` apply: `themes/baiganio/` stays the one source
+of truth, render with `--load-restrictor=LoadRestrictionsNone`, and a new
+theme file needs both the `files:` list and the `items:` list.
+
+`k8s/realm/baiganio-realm.json` sets `loginTheme`, `emailTheme`, and
+`accountTheme` = `baiganio`. Keycloak reads that file only when it makes the
+realm. The live realm already exists, so step 8 of
+`scripts/migrate-accounts.sh` sets the three themes. It sets them only when
+Keycloak has loaded the `baiganio` theme; otherwise it prints a warning and
+changes nothing.
+
+Order on the Pi: let Flux apply the bundle first, then run
+`scripts/migrate-accounts.sh`. Check:
+
+```bash
+sudo kubectl --namespace keycloak exec deploy/keycloak -- ls /opt/keycloak/themes/baiganio
+```
+
+Expected: `account`, `email`, `login`.
+
+Not yet validated on the Pi: the first deployment of these themes is pending.
 
 ## Add the SendGrid SMTP key to an existing Secret
 

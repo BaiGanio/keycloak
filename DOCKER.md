@@ -41,7 +41,7 @@ A second, local-only realm, `baiganio-dev`, is mounted next to it from
 passwords for app development, and it is never deployed. Reset only that realm
 with `./scripts/reset-dev-realm.sh`. See [`DEV_REALM.md`](DEV_REALM.md).
 
-### BaiGanio themes and self sign-up (local only)
+### BaiGanio themes and self sign-up
 
 `docker-compose.yml` mounts the BaiGanio themes from `themes/baiganio/`:
 
@@ -57,16 +57,15 @@ with `./scripts/reset-dev-realm.sh`. See [`DEV_REALM.md`](DEV_REALM.md).
 Keycloak in `start-dev` does not cache themes, so changes show after a
 browser reload, and the next mail uses the new email templates.
 
-The hero picture is **not in git**: it has no licence yet. To see it locally,
-copy your own copy to:
+The hero picture is in git at
+`themes/baiganio/login/resources/img/hero.jpg`. It has no known licence; the
+owner decided on 2026-12-13 to ship it. Without it, the pages show a plain
+slate background.
 
-```text
-themes/baiganio/login/resources/img/hero.jpg
-```
-
-Without it, the pages show a plain slate background.
-
-After `docker compose up -d`, turn on the theme and the sign-up settings:
+The realm files set `loginTheme`, `emailTheme`, and `accountTheme` =
+`baiganio`, so a new realm gets the themes on import. Sign-up stays local only.
+After `docker compose up -d`, turn on the sign-up settings (and the themes on a
+realm made before the realm files set them):
 
 ```bash
 ./scripts/dev-login-theme.sh
@@ -151,8 +150,8 @@ Open the login page an app sees, and the sign-up page from its
 - <http://localhost:8080/realms/baiganio/account>
 
 A new account made on the sign-up page can open the Account Console at once.
-k3s and Azure do not have the BaiGanio theme or sign-up yet (the `aperio` theme is
-in both, see [`K3SPI5.md`](K3SPI5.md)); see
+k3s and Azure have the BaiGanio and `aperio` themes (see [`K3SPI5.md`](K3SPI5.md)),
+but not sign-up yet; see
 [`trash/plans/gdpr-signup.md`](trash/plans/gdpr-signup.md).
 
 ### Examine the imported configuration

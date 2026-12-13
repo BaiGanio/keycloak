@@ -288,8 +288,9 @@ can modify resources throughout the `keycloak` resource group.
 3. Follow the **Validate, deploy, and verify** job.
 
 The workflow authenticates through OIDC, publishes the Azure wrapper image
-containing the committed realm and the `aperio` login theme (`COPY themes/aperio`
-in `azure/Dockerfile`) to public GHCR, confirms that `F1-linux` is a
+containing the committed realm, the `aperio` login theme, and the `baiganio`
+themes (`COPY themes/aperio` and `COPY themes/baiganio` in `azure/Dockerfile`)
+to public GHCR, confirms that `F1-linux` is a
 free Linux plan in Sweden Central, compiles and validates Bicep, deploys the
 resources, and retries the `baiganio`-realm discovery endpoint.
 
@@ -317,7 +318,10 @@ the temporary administrator. Changing the bootstrap secret later does not
 change an administrator already stored in Azure SQL.
 
 The application realm and clients are imported automatically from the wrapper
-image. Create application users in the `baiganio` realm. An application's
+image. A new realm gets the `baiganio` login, email, and account themes from the
+realm file. A realm made before that keeps its old themes: set them by hand in
+realm `baiganio` → **Realm settings** → **Themes** (Login, Account, Email =
+`baiganio`) → **Save**. Create application users in the `baiganio` realm. An application's
 issuer URL is:
 
 ```text
