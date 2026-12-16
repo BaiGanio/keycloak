@@ -1,6 +1,6 @@
 # Brief: BaiGanio Account (keycloak)
 
-> Status: APPROVED 2026-12-08. Changed 2026-12-09 (#16, #17). Copied from baiganio-platform `plans/accounts/brief-keycloak.md`. Do not edit it here.
+> Status: APPROVED 2026-12-08. Changed 2026-12-09 (#16, #17), 2026-12-16 (#18). Copied from baiganio-platform `plans/accounts/brief-keycloak.md`. Do not edit it here.
 > To change it, open an issue in `BaiGanio/baiganio-platform` (template "Change request").
 > Master plan: baiganio-platform `plans/accounts/README.md` (private).
 > Issues: BaiGanio/baiganio-platform#10, #11, #12, #13, #14, #15, #16, #17.
@@ -72,6 +72,7 @@ Rules for every app:
 - An app never takes a password, a 2FA code or secret. It never calls the admin API for a user.
 - Security buttons start Keycloak with `kc_action`: `UPDATE_PASSWORD`, `CONFIGURE_TOTP`, `delete_account`.
   Later: `webauthn-register-passwordless`, `UPDATE_EMAIL`.
+- After a delete, the app gets no status. The next visit is a person with no session (BaiGanio/baiganio-platform#18).
 - First and last name: the user's own token, Account API `/realms/baiganio/account`.
 - Rich profile data: BGAPI, keyed by `sub`. Not in Keycloak.
 
@@ -92,8 +93,9 @@ One terms page and one privacy notice for the BaiGanio Account. The login footer
    and gets 403 on users (`GET /admin/realms/baiganio-dev/users`).
 5. `aperio-web`: a user with `aperio-user` gets it in `resource_access.aperio-web.roles` and `aud` holds `aperio-web`.
    A code request without a PKCE challenge is refused. Logout goes back to `http://localhost:3000/`.
-6. `kc_action=UPDATE_PASSWORD` and `kc_action=delete_account` on `baiganio-web` work and send back `kc_action_status`.
-   A delete makes a `DELETE_ACCOUNT` event.
+6. `kc_action=UPDATE_PASSWORD` on `baiganio-web` works and sends back `kc_action_status`.
+   `kc_action=delete_account` deletes the user and makes a `DELETE_ACCOUNT` event; Keycloak then shows its own page
+   and does not go back to the app. A cancel sends back `kc_action_status=cancelled`.
 7. `bgapi-swagger`, `bgapi-api`, `cosmic-importer`, `dev-cli` still work.
 8. The migration, run twice on a fresh realm, gives the same result as the JSON.
 9. The `aperio-web` login page shows the `aperio` theme, with the terms and privacy links in the footer.
