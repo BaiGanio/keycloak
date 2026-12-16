@@ -1,6 +1,6 @@
 # Brief: BaiGanio Account (keycloak)
 
-> Status: APPROVED 2026-12-08. Changed 2026-12-09 (#16, #17), 2026-12-16 (#18). Copied from baiganio-platform `plans/accounts/brief-keycloak.md`. Do not edit it here.
+> Status: APPROVED 2026-12-08. Changed 2026-12-09 (#16, #17), 2026-12-16 (#18, #19). Copied from baiganio-platform `plans/accounts/brief-keycloak.md`. Do not edit it here.
 > To change it, open an issue in `BaiGanio/baiganio-platform` (template "Change request").
 > Master plan: baiganio-platform `plans/accounts/README.md` (private).
 > Issues: BaiGanio/baiganio-platform#10, #11, #12, #13, #14, #15, #16, #17.
@@ -45,7 +45,8 @@ Make each change in **both** `k8s/realm/baiganio-realm.json` and `dev/realm/baig
    `directAccessGrantsEnabled: false`, `serviceAccountsEnabled: false`. Aperio checks the login itself (no proxy).
    - Redirect: `https://aperio.live/auth/callback`, dev realm `http://localhost:3000/auth/callback`. No web origins.
    - Post-logout: `https://aperio.live/`, dev realm `http://localhost:3000/`.
-   - Audience mapper `aperio-web` (Aperio checks `aud`). Client roles in the access token.
+   - Audience mapper `aperio-web`. `fullScopeAllowed: false`: the token carries only `aperio-web` roles and `aud: aperio-web`.
+     Aperio checks `aud` holds `aperio-web` and `azp` is `aperio-web`. Client roles in the access token (BaiGanio/baiganio-platform#19).
    - Login theme: client attribute `login_theme: aperio` (change 10).
    - No user gets `aperio-user` in the JSON. The owner gives this role by hand.
 7. **Secrets.** Real realm: none in the JSON. Dev realm: `bgapi-web-secret`, `bgapi-events-secret`, `aperio-web-secret`.
@@ -92,6 +93,7 @@ One terms page and one privacy notice for the BaiGanio Account. The login footer
 4. `bgapi-events`: client credentials give a token that can read events (`GET /admin/realms/baiganio-dev/events`)
    and gets 403 on users (`GET /admin/realms/baiganio-dev/users`).
 5. `aperio-web`: a user with `aperio-user` gets it in `resource_access.aperio-web.roles` and `aud` holds `aperio-web`.
+   The token has no `bgapi-api` roles and no `aud: bgapi-api`, also for a user who has `bgapi-api` roles.
    A code request without a PKCE challenge is refused. Logout goes back to `http://localhost:3000/`.
 6. `kc_action=UPDATE_PASSWORD` on `baiganio-web` works and sends back `kc_action_status`.
    `kc_action=delete_account` deletes the user and makes a `DELETE_ACCOUNT` event; Keycloak then shows its own page
