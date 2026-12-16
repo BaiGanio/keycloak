@@ -1,9 +1,9 @@
 # Brief: BaiGanio Account (keycloak)
 
-> Status: APPROVED 2026-12-08. Changed 2026-12-09 (#16, #17), 2026-12-16 (#18, #19). Copied from baiganio-platform `plans/accounts/brief-keycloak.md`. Do not edit it here.
+> Status: APPROVED 2026-12-08. Changed 2026-12-09 (#16, #17), 2026-12-16 (#18, #19, #21). Copied from baiganio-platform `plans/accounts/brief-keycloak.md`. Do not edit it here.
 > To change it, open an issue in `BaiGanio/baiganio-platform` (template "Change request").
 > Master plan: baiganio-platform `plans/accounts/README.md` (private).
-> Issues: BaiGanio/baiganio-platform#10, #11, #12, #13, #14, #15, #16, #17.
+> Issues: BaiGanio/baiganio-platform#10, #11, #12, #13, #14, #15, #16, #17, #18, #19, #21.
 > This brief has all you need. You do not need the platform repo.
 
 ## Goal
@@ -11,7 +11,7 @@
 One realm, `baiganio`, holds every person of every BaiGanio app. People sign up, sign in,
 change security settings and delete their account in Keycloak. Three new clients:
 `bgapi-web` (BGAPI pages), `bgapi-events` (BGAPI reads delete events), `aperio-web` (Aperio login).
-One new login theme, `aperio`, for client `aperio-web` only.
+Two new login themes: `aperio` for client `aperio-web` only; `bgapi` for clients `bgapi-web` and `bgapi-swagger` only.
 
 Read `AGENTS.md` first. This changes identity trust config, so "Ask first" applies:
 Lyuben approved the values below on 2026-12-08. Ask again to change any value.
@@ -66,6 +66,23 @@ Make each change in **both** `k8s/realm/baiganio-realm.json` and `dev/realm/baig
    - On the Pi, Keycloak runs the stock image with no theme folder (only local Docker mounts `themes/baiganio`).
      Pick how themes reach the Pi (own image or a volume) and write it in `K3SPI5.md`.
      Set `login_theme` on the live realm only after the theme is there.
+11. **Login theme `bgapi`** (BaiGanio/baiganio-platform#21). New folder `themes/bgapi/login`.
+   - Set it on `bgapi-web` **and** `bgapi-swagger`, in both realm files and in the migration. Other clients keep their theme.
+   - Design: BGAPI repo (Azure DevOps `teamkepler/BGAPI`, private) `Docs/design/keycloak-login/login.html`, option A "Twins".
+     Local copy: `~/Projects/TeamKepler/BGAPI`. The facts below are enough when you cannot open it.
+   - Colors, always dark: background `#10100f`, text `#f5f1e8`, soft text `#c4c0b6`, muted `#aaa79e`, lines `#34352f`, accent lime `#d8f36b`.
+   - Left: the "twins" picture, BGAPI `APIs/BGAPI/wwwroot/images/app/twins-bizarre.jpg` (480×669). Copy it into the theme
+     (it is already public on the BGAPI home page). Show the **whole** picture, never cropped; square corners, 1 px border `#34352f`,
+     `filter: saturate(.72) contrast(1.04)`. "Blink" animation, 7 s; at 96 %: `saturate(.4) contrast(1.15) brightness(.85)`.
+     Off under `prefers-reduced-motion`. Caption: "The twins are still watching. They just want to see your token."
+   - Right: wordmark "BGAPI" (BG in lime); status line "up, running, mildly haunted" with a lime dot; heading "Who goes there?";
+     text "Sign in to open Swagger, GraphQL and the back office."; the form; lime pill button "Sign in".
+   - Fonts Baloo 2 (wordmark, heading, button), Comfortaa (text), JetBrains Mono (status line). Served from the theme, not from Google Fonts.
+   - Footer: "Secured by ${realm.displayName}" **and** the terms and privacy links (see Terms and privacy below).
+   - Below 1100 px: no picture, form centered.
+   - **No sign-up.** Hide the "New user? Register" link. `register.ftl`: a short "No sign-up here" page with a
+     "Back to sign in" button, as the `aperio` theme does.
+   - On the Pi: same way as the `aperio` theme (a volume). Set `login_theme` on the live realm only after the theme is there.
 
 ## Profile pages and security actions (BaiGanio/baiganio-platform#13)
 
@@ -101,7 +118,8 @@ One terms page and one privacy notice for the BaiGanio Account. The login footer
 7. `bgapi-swagger`, `bgapi-api`, `cosmic-importer`, `dev-cli` still work.
 8. The migration, run twice on a fresh realm, gives the same result as the JSON.
 9. The `aperio-web` login page shows the `aperio` theme, with the terms and privacy links in the footer.
-   The `baiganio-web` and `bgapi-web` login pages do not change.
+   The `bgapi-web` and `bgapi-swagger` login pages show the `bgapi` theme, with the same footer links and no "Register" link;
+   the register page shows "No sign-up here". The `baiganio-web` login page does not change.
 
 ## Out of scope
 
