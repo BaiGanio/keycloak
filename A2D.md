@@ -15,3 +15,7 @@ Format: topic headers, dated lines under them.
   `scripts/migrate-accounts.sh` together. SMTP (`smtpServer`) must be on the Pi first.
 - 2026-12-16 Build login theme `bgapi` for `bgapi-web` and `bgapi-swagger`: brief change 11, plan A29
   (BaiGanio/baiganio-platform#21). Same Pi path as `aperio` (volume). No sign-up on it.
+
+## Platform contract (from `docs/briefs/scrooge-ui.md`)
+
+- 2026-12-16 Client `scrooge-web` (public, PKCE, `bgapi-api` audience) in both realm files and the migration. Build first.
