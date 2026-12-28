@@ -58,6 +58,8 @@ html.login-pf { color-scheme: dark; }
 .ap-recall cite { display: block; margin-top: 8px; font-style: normal; font-size: 13px; color: var(--ap-muted); }
 
 .ap-recall.ap-failed q { color: #ff9db8; }
+.ap-recall q:empty::before, .ap-recall q:empty:not(.typing)::after { content: none; }
+.ap-js .ap-me { cursor: pointer; }
 .ap-js .ap-recall cite { opacity: 0; transition: opacity .6s; }
 .ap-js .ap-recall cite.on { opacity: 1; }
 .ap-recall q.typing::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 3px; vertical-align: -2px; background: var(--ap-signal); animation: ap-blink 1s steps(1) infinite; }

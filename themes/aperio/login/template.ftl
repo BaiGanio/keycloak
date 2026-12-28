@@ -162,7 +162,9 @@
       <svg class="ap-signal" viewBox="0 0 46 46"><path d="M8 14a10 10 0 0 1 0 14"/><path d="M16 8a18 18 0 0 1 0 26"/><path d="M24 2a26 26 0 0 1 0 38"/></svg>
       <#-- Aperio: after a failed sign-in the bubble says so instead of quoting Plato. Texts: apErrorQuote, apErrorBy. -->
       <#assign apFailed = messagesPerField?? && messagesPerField.existsError('username','password')>
-      <div class="ap-recall<#if apFailed> ap-failed</#if>"><q><#if apFailed>${msg("apErrorQuote")}<#else>${msg("apQuote")}</#if></q><cite><#if apFailed>${msg("apErrorBy")}<#else>${msg("apQuoteBy")}</#if></cite></div>
+      <div class="ap-recall<#if apFailed> ap-failed</#if>"><q><#if apFailed>${msg("apErrorQuote")}<#else>${msg("apQuote1")}</#if></q><cite><#if apFailed>${msg("apErrorBy")}<#else>${msg("apQuoteBy1")}</#if></cite></div>
+      <#-- Aperio: the quote list for aperio.js. Without JavaScript the first quote shows. -->
+      <template class="ap-quotes"><#list 1..13 as n><p data-by="${msg("apQuoteBy" + n)}">${msg("apQuote" + n)}</p></#list></template>
       <img class="ap-me" src="${url.resourcesPath}/img/robot-aurora-512.png" alt="">
       <i class="ap-eye l"></i><i class="ap-eye r"></i>
       <img class="ap-mirror" src="${url.resourcesPath}/img/robot-aurora-512.png" alt="">

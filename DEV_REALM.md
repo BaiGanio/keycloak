@@ -98,7 +98,7 @@ goes back with `kc_action_status=cancelled`.
 | `cosmic-importer` | client credentials | The Cosmic Origins import script. Secret: `cosmic-importer-secret`. Gets role `cosmic-import` only. |
 | `bgapi-web` | confidential, code + PKCE | BGAPI server pages at `https://localhost:44364/signin-oidc` (logout: `/signout-callback-oidc`). Secret: `bgapi-web-secret`. The ID token holds the `bgapi-api` roles. |
 | `bgapi-events` | client credentials | BGAPI reads realm events (for `DELETE_ACCOUNT`). Secret: `bgapi-events-secret`. Has only `realm-management` → `view-events`. |
-| `aperio-web` | confidential, code + PKCE | Aperio at `http://localhost:3000/auth/callback` (logout: `http://localhost:3000/`). Secret: `aperio-web-secret`. |
+| `aperio-web` | confidential, code + PKCE | Aperio at `http://localhost:3000/auth/callback` (logout: `http://localhost:3000/`) and `http://localhost:31337/auth/callback` (logout: `http://localhost:31337/`). Secret: `aperio-web-secret`. |
 
 Tokens of `bgapi-swagger`, `baiganio-web`, `cosmic-origins-web`, `dev-spa`,
 `dev-cli`, `dev-service` and `cosmic-importer` always carry `aud: bgapi-api`.
